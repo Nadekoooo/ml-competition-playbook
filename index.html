@@ -91,6 +91,7 @@
 .s-cv{   --accent:#6B2FB3; --accent-soft:rgba(107,47,179,0.55); --accent-line:rgba(107,47,179,0.24); --accent-faint:rgba(107,47,179,0.11); }
 .s-imb{  --accent:#D81E3F; --accent-soft:rgba(216,30,63,0.55); --accent-line:rgba(216,30,63,0.24); --accent-faint:rgba(216,30,63,0.11); }
 .s-sota{ --accent:#C6900F; --accent-soft:rgba(198,144,15,0.55); --accent-line:rgba(198,144,15,0.26); --accent-faint:rgba(198,144,15,0.13); }
+.s-nt{   --accent:#0C8A8F; --accent-soft:rgba(12,138,143,0.55); --accent-line:rgba(12,138,143,0.24); --accent-faint:rgba(12,138,143,0.12); }
 
 /* ===========================================
    FIXED 16:9 STAGE — MANDATORY BASE (viewport-base.css, verbatim)
@@ -1854,6 +1855,192 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
                             <li contenteditable="true">Seed averaging — latih ulang beberapa seed, rata-ratakan.</li>
                             <li contenteditable="true">Catat setiap eksperimen (experiment tracking).</li>
                         </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ BONUS · DI LUAR TABULAR (non-tabular FE) ============ -->
+
+        <!-- Bonus 1: Divider — neural-layers motif instead of a chapter number -->
+        <section class="slide s-nt slide--chapter">
+            <div class="ch-index" aria-hidden="true">
+                <div style="display:flex; gap:20px; align-items:center;">
+                    <span style="width:66px;height:360px;background:var(--accent-faint);"></span>
+                    <span style="width:66px;height:280px;background:var(--accent-faint);"></span>
+                    <span style="width:66px;height:200px;background:var(--accent-faint);"></span>
+                    <span style="width:66px;height:120px;background:var(--accent-faint);"></span>
+                </div>
+            </div>
+            <div class="frame frame--loose" style="align-items:flex-start; text-align:left; right:520px;">
+                <p class="eyebrow reveal r1">Bonus — Materi Tambahan</p>
+                <h2 class="ch-title reveal r2" style="margin-top:16px;" contenteditable="true">Di Luar Tabular</h2>
+                <p class="ch-sub reveal r3" contenteditable="true">Feature engineering saat datanya gambar, teks, audio, atau sinyal — bukan tabel.</p>
+            </div>
+        </section>
+
+        <!-- Bonus 2: Statement — the paradigm shift to representation learning -->
+        <section class="slide s-nt">
+            <div class="poster tl">
+                <div class="glyph" style="right:120px; bottom:150px; display:flex; align-items:flex-end; gap:18px;" aria-hidden="true">
+                    <span style="width:44px;height:70px;background:var(--accent-faint);display:block;"></span>
+                    <span style="width:44px;height:130px;background:var(--accent-faint);display:block;"></span>
+                    <span style="width:44px;height:200px;background:var(--accent-faint);display:block;"></span>
+                    <span style="width:44px;height:130px;background:var(--accent-faint);display:block;"></span>
+                    <span style="width:44px;height:70px;background:var(--accent-faint);display:block;"></span>
+                </div>
+                <p class="eyebrow p-kicker reveal r1">Bonus · Representation Learning</p>
+                <p class="stmt reveal r2" contenteditable="true">Fitur tak lagi dibuat tangan — fitur <em>dipelajari</em>.</p>
+                <p class="stmt-sub reveal r3" contenteditable="true">Di data non-tabular, deep learning menggeser feature engineering dari kerajinan manual (SIFT, MFCC, TF-IDF) ke representation learning — jaringan belajar fiturnya sendiri. Tugas baru kita: memilih representasi pretrained yang tepat.</p>
+            </div>
+        </section>
+
+        <!-- Bonus 3: Modality map — quad with per-modality motifs -->
+        <section class="slide s-nt">
+            <div class="frame">
+                <div class="hdr-stack reveal r1">
+                    <span class="eyebrow">Peta Modalitas</span>
+                    <h2 contenteditable="true">Empat Modalitas, Empat Representasi</h2>
+                    <div class="rule"></div>
+                </div>
+                <div class="quad reveal r2" style="height:calc(100% - 200px);">
+                    <div class="cell">
+                        <div class="motif m-num" aria-hidden="true"><i></i><i class="o"></i><i></i><i></i><i></i><i class="o"></i><i></i><i></i></div>
+                        <span class="q-tag">GAMBAR</span>
+                        <h3 contenteditable="true">CNN &amp; Vision Transformer</h3>
+                        <p contenteditable="true">Piksel → fitur hierarkis. Backbone pretrained (EfficientNet, ConvNeXt, ViT) dari <b>timm</b>; DINOv2/CLIP untuk data terbatas.</p>
+                    </div>
+                    <div class="cell">
+                        <div class="motif" aria-hidden="true"><span class="m-chip">tok</span><span class="m-chip">en</span></div>
+                        <span class="q-tag">TEKS</span>
+                        <h3 contenteditable="true">Transformer Embeddings</h3>
+                        <p contenteditable="true">Token → makna kontekstual. Ganti TF-IDF dengan <b>DeBERTa-v3</b> atau Sentence-Transformers.</p>
+                    </div>
+                    <div class="cell">
+                        <div class="motif m-cal" aria-hidden="true"><i style="height:12px"></i><i style="height:28px"></i><i style="height:18px"></i><i style="height:34px"></i><i style="height:22px"></i><i style="height:14px"></i></div>
+                        <span class="q-tag">AUDIO</span>
+                        <h3 contenteditable="true">Mel-Spectrogram + CNN</h3>
+                        <p contenteditable="true">Gelombang → "gambar" frekuensi, lalu diperlakukan seperti citra. Model: wav2vec2, Whisper, AST.</p>
+                    </div>
+                    <div class="cell">
+                        <div class="motif" aria-hidden="true"><svg viewBox="0 0 70 30" style="width:70px;height:30px;color:var(--accent);"><polyline points="2,24 14,10 26,18 38,6 50,20 64,12" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+                        <span class="q-tag">DERET WAKTU</span>
+                        <h3 contenteditable="true">1D-CNN, PatchTST, TSFM</h3>
+                        <p contenteditable="true">Deret → pola temporal. Foundation model baru: TimesFM, Chronos — kuat zero-shot (walau GBDT+lag masih bersaing).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bonus 4: The transform trick — handcrafted still matters -->
+        <section class="slide s-nt">
+            <div class="frame">
+                <div class="hdr-bar reveal r1">
+                    <div class="bar"></div>
+                    <div class="txt"><span class="eyebrow">Non-Tabular · 01</span><h2 contenteditable="true">Trik Kunci: Ubah Bentuk Dulu</h2></div>
+                </div>
+                <div class="split b reveal r2">
+                    <ul class="body-list tight" style="align-self:center;">
+                        <li contenteditable="true"><b>Transformasi = feature engineering.</b> Ubah audio jadi mel-spectrogram → soal audio berubah jadi soal citra untuk CNN.</li>
+                        <li contenteditable="true"><b>Preprocessing domain tetap penting</b> — denoising, normalisasi, crop ROI, pola localize-then-classify.</li>
+                        <li contenteditable="true"><b>Metadata murah</b> (EXIF, timestamp, ukuran, panjang teks) digabung ke embedding — sering nambah skor gratis.</li>
+                    </ul>
+                    <div style="align-self:center;" aria-hidden="true">
+                        <p class="eyebrow" style="margin-bottom:26px;">Gelombang → Spektrogram → CNN</p>
+                        <div style="display:flex; align-items:center; gap:22px; color:var(--accent);">
+                            <svg viewBox="0 0 120 60" style="width:120px;height:60px;"><polyline points="2,30 12,10 22,48 32,16 42,44 52,22 62,40 72,14 82,46 92,24 102,38 118,30" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                            <span style="font-family:var(--font-mono);font-size:24px;">→</span>
+                            <div style="display:flex; gap:5px; align-items:flex-end; height:60px;"><i style="width:9px;height:40px;background:var(--accent)"></i><i style="width:9px;height:58px;background:var(--accent)"></i><i style="width:9px;height:30px;background:var(--accent-faint)"></i><i style="width:9px;height:50px;background:var(--accent)"></i><i style="width:9px;height:20px;background:var(--accent-faint)"></i><i style="width:9px;height:44px;background:var(--accent)"></i><i style="width:9px;height:34px;background:var(--accent-faint)"></i></div>
+                            <span style="font-family:var(--font-mono);font-size:24px;">→</span>
+                            <span style="font-family:var(--font-mono);font-size:18px;border:1.5px solid var(--accent);padding:14px 18px;color:var(--accent);">CNN</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bonus 5: The bridge — embeddings as features into a GBM -->
+        <section class="slide s-nt">
+            <div class="frame">
+                <div class="hdr-stack reveal r1">
+                    <span class="eyebrow">Non-Tabular · 02 — ★ SOTA</span>
+                    <h2 contenteditable="true">Embedding sebagai Fitur → GBM</h2>
+                    <div class="rule"></div>
+                </div>
+                <div class="reveal r2" style="margin:6px 0 16px; display:flex; align-items:center; gap:18px; flex-wrap:wrap;" aria-hidden="true">
+                    <span style="font-family:var(--font-mono); font-size:18px; border:1.5px solid var(--accent); padding:16px 20px; color:var(--ink); text-align:center; line-height:1.35;">Gambar · Teks<br>Audio · Graph</span>
+                    <span style="font-family:var(--font-mono); font-size:26px; color:var(--accent);">→</span>
+                    <span style="font-family:var(--font-mono); font-size:18px; border:1.5px solid var(--accent); padding:16px 20px; color:var(--accent); text-align:center; line-height:1.35;">Encoder pretrained<br>(dibekukan)</span>
+                    <span style="font-family:var(--font-mono); font-size:26px; color:var(--accent);">→</span>
+                    <span style="display:flex; gap:4px; align-items:center;"><i style="width:16px;height:40px;background:var(--accent)"></i><i style="width:16px;height:40px;background:var(--accent)"></i><i style="width:16px;height:40px;background:var(--accent)"></i><i style="width:16px;height:40px;background:var(--accent-faint);border:1.5px solid var(--accent)"></i><span style="font-family:var(--font-mono);font-size:15px;color:var(--ink);margin-left:8px;">+ fitur tabular</span></span>
+                    <span style="font-family:var(--font-mono); font-size:26px; color:var(--accent);">→</span>
+                    <span style="font-family:var(--font-mono); font-size:20px; background:var(--accent); color:var(--paper); padding:16px 24px;">XGBoost / LightGBM</span>
+                </div>
+                <ul class="body-list tight reveal r3" style="max-width:1650px;">
+                    <li contenteditable="true">Ambil embedding dari model pretrained yang <b>dibekukan</b> (DINOv2/CLIP, DeBERTa/SBERT, Whisper/PANNs, GNN).</li>
+                    <li contenteditable="true">Gabungkan dengan fitur tabular/metadata → masukkan ke <b>XGBoost / LightGBM</b>.</li>
+                    <li contenteditable="true">Cepat, tanpa fine-tune GPU, mudah gabung banyak modalitas, dan bisa di-SHAP.</li>
+                </ul>
+                <div class="callout-sota reveal r3" style="margin-top:22px;">
+                    <span class="tag">★ SOTA</span>
+                    <span class="txt" contenteditable="true">Jembatan favorit di kompetisi multimodal — deep untuk representasi, GBDT untuk keputusan.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bonus 6: Competition tactics — spec-sheet -->
+        <section class="slide s-nt">
+            <div class="frame">
+                <div class="hdr-corner reveal r1">
+                    <span class="tag">NON-TABULAR · 03</span>
+                    <h2 contenteditable="true">Yang Menang di Kompetisi Non-Tabular</h2>
+                </div>
+                <div class="spec reveal r2">
+                    <div class="row head"><span>TAKTIK</span><span>CARA</span><span>EFEK</span></div>
+                    <div class="row"><span class="c1" contenteditable="true">Transfer learning</span><span class="c2" contenteditable="true">Backbone pretrained, jarang latih dari nol</span><span class="c3" contenteditable="true">Konvergen cepat, butuh sedikit data</span></div>
+                    <div class="row"><span class="c1" contenteditable="true">Augmentasi</span><span class="c2" contenteditable="true">Mixup, CutMix, RandAugment; SpecAugment (audio); back-translation (teks)</span><span class="c3" contenteditable="true">Regularisasi, tahan overfit</span></div>
+                    <div class="row"><span class="c1" contenteditable="true">TTA</span><span class="c2" contenteditable="true">Rata-ratakan prediksi beberapa augmentasi saat inferensi</span><span class="c3" contenteditable="true">Boost kecil yang andal</span></div>
+                    <div class="row"><span class="c1" contenteditable="true">Pseudo-labeling</span><span class="c2" contenteditable="true">Label data test/unlabeled pakai model kuat, latih ulang</span><span class="c3" contenteditable="true">Manfaatkan data tak berlabel</span></div>
+                    <div class="row"><span class="c1" contenteditable="true">Ensembling + distilasi</span><span class="c2" contenteditable="true">Multi-arsitektur/seed/fold; distilasi ke 1 model</span><span class="c3" contenteditable="true">Kualitas ensemble, muat di limit runtime</span></div>
+                    <div class="row"><span class="c1" contenteditable="true">Efisiensi</span><span class="c2" contenteditable="true">Mixed precision (fp16/bf16), gradient checkpointing</span><span class="c3" contenteditable="true">Muat di batas GPU &amp; waktu</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bonus 7: Foundation models + tabular contrast -->
+        <section class="slide s-nt">
+            <div class="frame">
+                <div class="hdr-bar reveal r1">
+                    <div class="bar"></div>
+                    <div class="txt"><span class="eyebrow">Non-Tabular · 04</span><h2 contenteditable="true">Foundation Model: Feature Engineering Baru</h2></div>
+                </div>
+                <div class="split a reveal r2">
+                    <ul class="body-list" style="align-self:center;">
+                        <li contenteditable="true">FE kini ≈ <b>memilih &amp; memanfaatkan representasi pretrained</b> yang tepat — bukan merancang fitur.</li>
+                        <li contenteditable="true">Self-supervised memberi embedding zero/few-shot langsung pakai: DINOv2/CLIP (gambar), Whisper/AST (audio), TimesFM/Chronos (deret waktu).</li>
+                        <li contenteditable="true">Keputusan intinya: <b>beku vs fine-tune</b>, backbone mana, cara fusi &amp; ensemble.</li>
+                    </ul>
+                    <div style="align-self:center; border:1.5px solid var(--accent);">
+                        <div style="background:var(--accent); color:var(--paper); padding:16px 26px; font-family:var(--font-body); font-weight:700; letter-spacing:0.1em; text-transform:uppercase; font-size:18px;">Menjalar ke Tabular</div>
+                        <div style="padding:26px 30px;">
+                            <p style="font-family:var(--font-display); font-size:32px; color:var(--ink); margin-bottom:14px;">TabPFN v2</p>
+                            <p style="font-family:var(--font-body); font-size:22px; line-height:1.5; color:var(--ink);" contenteditable="true">Foundation model tabular (Nature, 2025) — in-context learning, kuat di data kecil (≤10k baris). Paradigma "pelajari representasi" mulai masuk tabular; GBDT tetap workhorse untuk data besar.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bonus 8: Recap — receipt -->
+        <section class="slide s-nt">
+            <div class="frame" style="display:flex; flex-direction:column; justify-content:center;">
+                <p class="eyebrow reveal r1" style="margin-bottom:30px;">Ringkasan — Di Luar Tabular</p>
+                <div class="receipt reveal r2">
+                    <div class="r-head"><span class="t" contenteditable="true">Di Luar Tabular</span><span class="n">BONUS · NON-TABULAR</span></div>
+                    <div class="r-body">
+                        <div class="r-item"><span class="num">TIP 01</span><h3 contenteditable="true">Pakai pretrained</h3><p contenteditable="true">Mulai dari backbone/embedding pretrained — hampir tak pernah latih dari nol.</p></div>
+                        <div class="r-item"><span class="num">TIP 02</span><h3 contenteditable="true">Embedding → GBM</h3><p contenteditable="true">Jembatan cepat: fitur deep + tabular masuk XGBoost/LightGBM.</p></div>
+                        <div class="r-item"><span class="num">TIP 03</span><h3 contenteditable="true">Augment · TTA · Ensemble</h3><p contenteditable="true">Tuas kemenangan yang sama ampuhnya di semua modalitas.</p></div>
                     </div>
                 </div>
             </div>
