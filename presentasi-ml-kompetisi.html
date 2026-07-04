@@ -6,15 +6,19 @@
 <title>Dari Fitur ke Juara — Playbook Kompetisi ML</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400..500&family=Hanken+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Hanken+Grotesk:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ===========================================
-   DESIGN SYSTEM: COBALT GRID
-   Two-color risograph trend-report system.
-   Cream paper + electric cobalt ink. No third color, ever.
+   DESIGN SYSTEM: COBALT GRID — EVOLVED
+   Two-color risograph base (cream paper + cobalt ink) kept intact.
+   Added: a per-section ACCENT ink (one spot color per chapter) for
+   contextual identity + contrast. Cobalt stays the connective mark
+   on every slide; the accent drives that section's chrome, one hero
+   emphasis, and its ★SOTA / AWAS stamps. At most 2 inks per slide.
+   Zero rounded corners, zero shadows, zero gradients — everywhere.
    =========================================== */
 :root{
-    /* --- Colors --- */
+    /* --- Base colors (unchanged) --- */
     --paper:#F0EBDE;
     --paper-2:#E6E0CE;
     --ink:#1F2BE0;
@@ -23,12 +27,20 @@
     --ink-faint:rgba(31,43,224,0.18);
     --ink-60:rgba(31,43,224,0.6);
 
+    /* --- Accent defaults to cobalt so an unclassed slide is safe --- */
+    --accent:#1F2BE0;
+    --accent-soft:rgba(31,43,224,0.55);
+    --accent-line:rgba(31,43,224,0.22);
+    --accent-faint:rgba(31,43,224,0.10);
+
     /* --- Fonts --- */
     --font-display:'Newsreader', Georgia, serif;
     --font-body:'Hanken Grotesk', sans-serif;
     --font-mono:'DM Mono', ui-monospace, monospace;
 
     /* --- Type scale (resolved to 1920x1080 presentation stage) --- */
+    --fs-mega:320px;      /* number-hero figure */
+    --fs-op:260px;        /* poster operator glyph */
     --fs-hero:176px;
     --fs-vbig:176px;
     --fs-closing:140px;
@@ -68,6 +80,19 @@
 *{margin:0;padding:0;box-sizing:border-box;}
 
 /* ===========================================
+   PER-SECTION ACCENT INKS
+   Each chapter is a distinct spot color, chosen for its content:
+   FE=vermilion (raw material), Ensemble=forest (many trees→a forest),
+   CV=violet (rigor), Imbalance=scarlet (rarity/alarm), SOTA=gold (juara).
+   =========================================== */
+.s-open{ --accent:#1F2BE0; --accent-soft:rgba(31,43,224,0.55); --accent-line:rgba(31,43,224,0.22); --accent-faint:rgba(31,43,224,0.10); }
+.s-fe{   --accent:#EE5A24; --accent-soft:rgba(238,90,36,0.55); --accent-line:rgba(238,90,36,0.24); --accent-faint:rgba(238,90,36,0.11); }
+.s-ens{  --accent:#1F8A4C; --accent-soft:rgba(31,138,76,0.55); --accent-line:rgba(31,138,76,0.24); --accent-faint:rgba(31,138,76,0.11); }
+.s-cv{   --accent:#6B2FB3; --accent-soft:rgba(107,47,179,0.55); --accent-line:rgba(107,47,179,0.24); --accent-faint:rgba(107,47,179,0.11); }
+.s-imb{  --accent:#D81E3F; --accent-soft:rgba(216,30,63,0.55); --accent-line:rgba(216,30,63,0.24); --accent-faint:rgba(216,30,63,0.11); }
+.s-sota{ --accent:#C6900F; --accent-soft:rgba(198,144,15,0.55); --accent-line:rgba(198,144,15,0.26); --accent-faint:rgba(198,144,15,0.13); }
+
+/* ===========================================
    FIXED 16:9 STAGE — MANDATORY BASE (viewport-base.css, verbatim)
    =========================================== */
 html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000);}
@@ -90,7 +115,7 @@ img,video,canvas,svg{max-width:100%;max-height:100%;}
 
 /* ===========================================
    PERMANENT CHROME — graph-paper grid + hairline frame
-   Lives on .deck-stage, not per-slide. Never suppressed.
+   Lives on .deck-stage, stays cobalt on every slide = the constant.
    =========================================== */
 .deck-stage::before{
     content:"";
@@ -110,7 +135,6 @@ img,video,canvas,svg{max-width:100%;max-height:100%;}
 
 /* ===========================================
    REVEAL ANIMATION — staggered entrance, explicit delay classes
-   (nth-child avoided: decorative siblings would desync the count)
    =========================================== */
 .reveal{ opacity:0; transform:translateY(26px); transition:opacity .7s var(--ease-out-expo), transform .7s var(--ease-out-expo); }
 .slide.visible .reveal{ opacity:1; transform:translateY(0); }
@@ -120,92 +144,195 @@ img,video,canvas,svg{max-width:100%;max-height:100%;}
 
 /* ===========================================
    TYPOGRAPHY PRIMITIVES
-   Newsreader 400 only, cobalt ink. Hanken 600 uppercase tracked labels.
-   DM Mono tracked chrome. Zero rounded corners, zero shadows, zero gradients.
    =========================================== */
 h1,h2,h3{ font-family:var(--font-display); font-weight:400; color:var(--ink); }
-.kicker{
-    font-family:var(--font-body); font-weight:600; font-size:var(--fs-micro-strong);
-    text-transform:uppercase; letter-spacing:0.18em; color:var(--ink);
-    display:flex; align-items:center; gap:20px;
-}
-.kicker::before{ content:""; width:44px; height:1.5px; background:var(--ink); display:inline-block; flex:none; }
-
-.frame{ position:absolute; left:var(--edge); right:var(--edge); top:var(--pad-top); bottom:var(--pad-bottom); z-index:2; }
-.frame--loose{
-    position:absolute; left:var(--edge-loose); right:var(--edge-loose); top:210px; bottom:210px; z-index:2;
-    display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;
-}
-
-.topbar{ display:flex; justify-content:space-between; align-items:flex-end; border-bottom:1.5px solid var(--ink); padding-bottom:18px; margin-bottom:40px; gap:40px; }
-.topbar h2{ font-size:var(--fs-headline); line-height:0.98; letter-spacing:-0.005em; max-width:1300px; }
-.topbar .lab-tag{ font-family:var(--font-mono); font-size:var(--fs-mono-tag); letter-spacing:0.06em; color:var(--ink); white-space:nowrap; padding-bottom:12px; }
-
-.ed-callout{ font-family:var(--font-body); font-weight:400; font-size:var(--fs-ed-callout); line-height:1.3; color:var(--ink); }
-
-/* body copy list — dash-prefixed editorial rows, not bullet dots */
-.body-list{ list-style:none; display:flex; flex-direction:column; gap:26px; }
-.body-list li{ font-family:var(--font-body); font-weight:400; font-size:var(--fs-body); line-height:1.45; color:var(--ink); display:flex; gap:24px; }
-.body-list li::before{ content:"—"; flex:none; }
-.body-list.tight li{ font-size:var(--fs-body-stat); }
-.body-list b{ font-weight:700; }
+b,strong{ font-weight:700; }
 .dim{ color:var(--ink-60); }
 .soft{ color:var(--ink-soft); }
+.accent{ color:var(--accent); }
 
+/* kicker (cobalt) + eyebrow (accent) — two label voices */
+.kicker{ font-family:var(--font-body); font-weight:600; font-size:var(--fs-micro-strong); text-transform:uppercase; letter-spacing:0.18em; color:var(--ink); display:flex; align-items:center; gap:20px; }
+.kicker::before{ content:""; width:44px; height:1.5px; background:var(--ink); display:inline-block; flex:none; }
+.eyebrow{ font-family:var(--font-body); font-weight:700; font-size:var(--fs-micro); text-transform:uppercase; letter-spacing:0.2em; color:var(--accent); display:inline-flex; align-items:center; gap:16px; }
+.eyebrow::before{ content:""; width:40px; height:2px; background:var(--accent); display:inline-block; flex:none; }
+
+.frame{ position:absolute; left:var(--edge); right:var(--edge); top:var(--pad-top); bottom:var(--pad-bottom); z-index:2; }
+.frame--loose{ position:absolute; left:var(--edge-loose); right:var(--edge-loose); top:210px; bottom:210px; z-index:2; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
+
+/* running head — small section wayfinding on content slides */
+.runhead{ position:absolute; left:var(--edge); top:96px; font-family:var(--font-mono); font-size:var(--fs-mono-chrome); letter-spacing:0.14em; color:var(--accent); text-transform:uppercase; z-index:3; display:flex; align-items:center; gap:14px; }
+.runhead::before{ content:""; width:26px; height:2px; background:var(--accent); }
+
+/* HEADER VOICES — rotated so no two neighbours share a header shape.
+   hdr-stack: eyebrow over headline + short accent rule
+   hdr-bar:   thick accent bar to the left of the headline
+   hdr-corner: big headline + mono tag pinned to the top-right corner */
+.hdr-stack{ display:flex; flex-direction:column; gap:18px; margin-bottom:44px; }
+.hdr-stack h2{ font-size:var(--fs-headline); line-height:0.98; letter-spacing:-0.005em; max-width:1500px; }
+.hdr-stack .rule{ width:120px; height:3px; background:var(--accent); }
+
+.hdr-bar{ display:flex; gap:32px; align-items:stretch; margin-bottom:46px; }
+.hdr-bar .bar{ width:8px; background:var(--accent); flex:none; }
+.hdr-bar .txt{ display:flex; flex-direction:column; gap:12px; }
+.hdr-bar h2{ font-size:var(--fs-headline); line-height:0.98; letter-spacing:-0.005em; max-width:1440px; }
+
+.hdr-corner{ position:relative; margin-bottom:46px; padding-right:280px; }
+.hdr-corner h2{ font-size:var(--fs-headline); line-height:0.98; letter-spacing:-0.005em; max-width:1500px; }
+.hdr-corner .tag{ position:absolute; top:8px; right:0; font-family:var(--font-mono); font-size:var(--fs-mono-tag); letter-spacing:0.06em; color:var(--accent); text-align:right; white-space:nowrap; }
+
+/* legacy topbar kept for print/back-compat, no longer the default */
+.topbar{ display:flex; justify-content:space-between; align-items:flex-end; border-bottom:1.5px solid var(--ink); padding-bottom:18px; margin-bottom:40px; gap:40px; }
+.topbar h2{ font-size:var(--fs-headline); line-height:0.98; letter-spacing:-0.005em; max-width:1300px; }
+.topbar .lab-tag{ font-family:var(--font-mono); font-size:var(--fs-mono-tag); letter-spacing:0.06em; color:var(--accent); white-space:nowrap; padding-bottom:12px; }
+
+.ed-callout{ font-family:var(--font-body); font-weight:400; font-size:var(--fs-ed-callout); line-height:1.3; color:var(--ink); }
 p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height:1.5; color:var(--ink); max-width:1500px; }
 
-/* ===========================================
-   COMPONENT: comparison grid (2-3 column, vertical rule dividers)
-   =========================================== */
-.compare-grid{ display:flex; gap:0; height:100%; }
-.compare-col{ flex:1; padding:0 48px; display:flex; flex-direction:column; gap:22px; }
-.compare-col:first-child{ padding-left:0; }
-.compare-col:not(:last-child){ border-right:1px solid var(--ink-faint); }
-.compare-col .tag{ font-family:var(--font-mono); font-size:var(--fs-mono-tag); letter-spacing:0.06em; color:var(--ink); }
-.compare-col h3{ font-size:44px; line-height:1; margin:6px 0 10px; }
-.compare-col p{ font-family:var(--font-body); font-size:24px; line-height:1.5; color:var(--ink); }
-.compare-col ul{ list-style:none; display:flex; flex-direction:column; gap:14px; margin-top:6px; }
-.compare-col li{ font-family:var(--font-body); font-size:23px; line-height:1.4; color:var(--ink); display:flex; gap:14px; }
-.compare-col li::before{ content:"·"; font-weight:700; }
+/* body copy list — dash-prefixed editorial rows; dash uses accent */
+.body-list{ list-style:none; display:flex; flex-direction:column; gap:26px; }
+.body-list li{ font-family:var(--font-body); font-weight:400; font-size:var(--fs-body); line-height:1.45; color:var(--ink); position:relative; padding-left:40px; }
+.body-list li::before{ content:"—"; position:absolute; left:0; top:0; color:var(--accent); }
+.body-list.tight li{ font-size:var(--fs-body-stat); }
+.body-list b{ font-weight:700; }
 
 /* ===========================================
-   COMPONENT: callouts — SOTA (inverted stamp) / AWAS (hatched outline)
-   Emphasis without a third color: invert fill, or hatch pattern.
+   ARCHETYPE: poster-statement (one big idea, varied anchors + motif)
    =========================================== */
-.callout-sota{ display:inline-flex; align-items:center; gap:22px; background:var(--ink); color:var(--paper); padding:24px 36px; }
-.callout-sota .tag{ font-family:var(--font-mono); font-weight:500; font-size:var(--fs-mono-tag); letter-spacing:0.08em; }
-.callout-sota .txt{ font-family:var(--font-body); font-weight:600; font-size:25px; }
-
-.callout-warn{ display:inline-flex; align-items:center; gap:22px; border:1.5px solid var(--ink); padding:22px 34px;
-    background-image:repeating-linear-gradient(135deg, var(--grid) 0 2px, transparent 2px 14px); }
-.callout-warn .tag{ font-family:var(--font-mono); font-weight:500; font-size:var(--fs-mono-tag); letter-spacing:0.08em; }
-.callout-warn .txt{ font-family:var(--font-body); font-weight:600; font-size:25px; }
+.poster{ position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; justify-content:center; }
+.poster.tl{ align-items:flex-start; padding:230px var(--edge-loose) 210px var(--edge); text-align:left; }
+.poster.bl{ align-items:flex-start; justify-content:flex-end; padding:210px var(--edge-loose) 210px var(--edge); text-align:left; }
+.poster.ctr{ align-items:flex-start; padding:210px 220px; text-align:left; }
+.poster .p-kicker{ margin-bottom:38px; }
+.poster .stmt{ font-family:var(--font-display); font-weight:400; font-size:var(--fs-manifesto); line-height:1.05; letter-spacing:-0.005em; max-width:1500px; color:var(--ink); position:relative; z-index:2; }
+.poster .stmt em{ font-style:italic; color:var(--accent); }
+.poster .stmt-sub{ font-family:var(--font-body); font-size:30px; line-height:1.5; color:var(--ink); max-width:1300px; margin-top:40px; position:relative; z-index:2; }
+/* giant decorative glyph living behind the statement */
+.poster .glyph{ position:absolute; font-family:var(--font-display); font-weight:600; color:var(--accent-faint); line-height:0.8; z-index:1; pointer-events:none; user-select:none; }
+/* number-led statement: a giant struck figure leads the ironic clause */
+.poster .stmt.numstmt{ display:flex; flex-direction:column; gap:4px; font-size:62px; line-height:1.1; max-width:1400px; }
+.poster .stmt.numstmt .fig{ font-family:var(--font-display); font-weight:600; font-size:210px; line-height:0.86; color:var(--accent); position:relative; align-self:flex-start; }
+.poster .stmt.numstmt .fig::after{ content:""; position:absolute; left:-8px; right:-8px; top:49%; height:10px; background:var(--ink); transform:rotate(-6deg); }
 
 /* ===========================================
-   COMPONENT: code panel — DM Mono, hierarchy via weight/opacity only
+   ARCHETYPE: number-hero (a giant figure dominates)
    =========================================== */
-.code-file-tag{ font-family:var(--font-mono); font-size:var(--fs-mono-chrome); letter-spacing:0.06em; color:var(--ink); margin-bottom:10px; display:flex; align-items:center; gap:12px; }
+.numhero{ position:absolute; inset:0; z-index:2; display:grid; grid-template-columns:auto 1fr; align-items:center; gap:90px; padding:180px var(--edge) 190px var(--edge); }
+.numhero .fig{ font-family:var(--font-display); font-weight:600; font-size:var(--fs-mega); line-height:0.8; letter-spacing:-0.02em; color:var(--accent); position:relative; }
+.numhero .fig .strike{ position:absolute; left:-2%; top:52%; width:104%; height:10px; background:var(--ink); transform:rotate(-9deg); }
+.numhero .side{ display:flex; flex-direction:column; gap:30px; max-width:760px; }
+.numhero .side .lede{ font-size:34px; }
+
+/* ===========================================
+   ARCHETYPE: split-asymmetric (unequal two-column)
+   =========================================== */
+.split{ display:grid; gap:70px; align-items:start; }
+.split.a{ grid-template-columns:1.35fr 1fr; }
+.split.b{ grid-template-columns:1fr 1.25fr; }
+.split .panel-label{ margin-bottom:26px; }
+
+/* ===========================================
+   ARCHETYPE: quad (2x2 specimen cells with type-motifs)
+   =========================================== */
+.quad{ display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:0; height:100%; }
+.quad .cell{ padding:38px 44px; display:flex; flex-direction:column; gap:14px; position:relative; }
+.quad .cell:nth-child(1),.quad .cell:nth-child(2){ border-bottom:1.5px solid var(--accent-line); }
+.quad .cell:nth-child(odd){ border-right:1.5px solid var(--accent-line); }
+.quad .cell .q-tag{ font-family:var(--font-mono); font-size:var(--fs-mono-tag); color:var(--accent); letter-spacing:0.05em; }
+.quad .cell h3{ font-size:40px; line-height:1.02; }
+.quad .cell p{ font-family:var(--font-body); font-size:23px; line-height:1.45; color:var(--ink); max-width:620px; }
+.quad .motif{ position:absolute; right:40px; top:38px; display:flex; gap:6px; align-items:center; opacity:0.9; }
+/* type-motif atoms */
+.m-num{ display:grid; grid-template-columns:repeat(4,12px); grid-auto-rows:12px; gap:5px; }
+.m-num i{ background:var(--accent); display:block; }
+.m-num i.o{ background:var(--accent-faint); }
+.m-chip{ font-family:var(--font-mono); font-size:13px; color:var(--accent); border:1.5px solid var(--accent); padding:3px 8px; }
+.m-cal{ display:flex; gap:5px; align-items:flex-end; }
+.m-cal i{ width:8px; background:var(--accent); display:block; }
+.m-txt{ display:flex; flex-direction:column; gap:5px; }
+.m-txt i{ height:4px; background:var(--accent); display:block; }
+
+/* ===========================================
+   ARCHETYPE: mapping (category -> encoded value)  [encoding slides]
+   =========================================== */
+.mapping{ display:flex; flex-direction:column; gap:16px; }
+.mapping .m-row{ display:flex; align-items:center; gap:20px; font-family:var(--font-mono); font-size:22px; color:var(--ink); }
+.mapping .m-cat{ min-width:150px; padding:10px 18px; border:1.5px solid var(--accent); color:var(--accent); text-align:center; }
+.mapping .m-arrow{ color:var(--accent); font-size:24px; }
+.mapping .m-val{ width:58px; height:52px; display:flex; align-items:center; justify-content:center; background:var(--accent); color:var(--paper); font-size:26px; }
+.mapping .m-note{ font-family:var(--font-body); font-size:19px; color:var(--ink-60); margin-left:8px; }
+
+/* one-hot binary explosion */
+.onehot{ display:flex; align-items:center; gap:26px; }
+.onehot .src{ font-family:var(--font-mono); font-size:22px; color:var(--accent); border:1.5px solid var(--accent); padding:12px 18px; }
+.onehot .to{ font-family:var(--font-mono); font-size:26px; color:var(--accent); }
+.onehot .cols{ display:flex; gap:8px; }
+.onehot .bit{ width:52px; height:52px; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:22px; border:1.5px solid var(--accent); color:var(--ink); }
+.onehot .bit.on{ background:var(--accent); color:var(--paper); }
+
+/* dimension bars (5→+5 vs 500→+500) */
+.dimbars{ display:flex; flex-direction:column; gap:22px; }
+.dimbars .db{ display:flex; align-items:center; gap:20px; }
+.dimbars .db .lab{ font-family:var(--font-mono); font-size:18px; color:var(--ink); width:150px; flex:none; }
+.dimbars .db .track{ flex:1; height:26px; background:var(--accent-faint); position:relative; }
+.dimbars .db .fill{ height:100%; background:var(--accent); }
+.dimbars .db .val{ font-family:var(--font-mono); font-size:16px; color:var(--accent); width:150px; flex:none; }
+
+/* ===========================================
+   ARCHETYPE: code-hero (editor chrome, code is the star)
+   =========================================== */
+.code-file-tag{ font-family:var(--font-mono); font-size:var(--fs-mono-chrome); letter-spacing:0.06em; color:var(--accent); margin-bottom:10px; display:flex; align-items:center; gap:12px; }
 .code-file-tag::before{ content:"▸"; }
 .code-panel{ background:var(--paper-2); border:1.5px solid var(--ink); padding:28px 38px; }
 .code-panel .ln{ display:block; white-space:pre; font-family:var(--font-mono); font-size:var(--fs-code); line-height:1.45; color:var(--ink); }
-.code-panel .kw{ font-weight:500; }
+.code-panel .kw{ font-weight:500; color:var(--accent); }
 .code-panel .str{ color:var(--ink-soft); }
 .code-panel .fn{ color:var(--ink-soft); }
 .code-panel .cmt{ opacity:0.5; }
+/* editor-window hero variant */
+.editor{ border:1.5px solid var(--ink); background:var(--paper-2); max-width:1500px; }
+.editor .bar{ display:flex; align-items:center; gap:14px; padding:16px 24px; border-bottom:1.5px solid var(--ink); }
+.editor .bar .dot{ width:14px; height:14px; border:1.5px solid var(--ink); border-radius:50%; }
+.editor .bar .dot.fill{ background:var(--accent); border-color:var(--accent); }
+.editor .bar .fname{ font-family:var(--font-mono); font-size:16px; color:var(--ink); margin-left:10px; letter-spacing:0.04em; }
+.editor .body{ padding:30px 40px; }
+.editor .body .ln{ display:block; white-space:pre; font-family:var(--font-mono); font-size:var(--fs-code); line-height:1.5; color:var(--ink); }
+.editor .body .kw{ font-weight:500; color:var(--accent); }
+.editor .body .str{ color:var(--ink-soft); }
+.editor .body .fn{ color:var(--ink-soft); }
+.editor .body .cmt{ opacity:0.5; }
 
 /* ===========================================
-   COMPONENT: index list (topbar + numbered rows)
+   ARCHETYPE: versus (dueling / multi panels with divider)
    =========================================== */
-.index-list{ list-style:none; display:flex; flex-direction:column; }
-.index-list li{ display:flex; gap:44px; align-items:baseline; padding:26px 0; border-bottom:1px solid var(--ink-faint); }
-.index-list li:first-child{ padding-top:0; }
-.index-list .num{ font-family:var(--font-mono); font-size:var(--fs-mono-tag); color:var(--ink); flex:none; width:60px; }
-.index-list .row-title{ font-size:var(--fs-row-headline); line-height:1.05; flex:none; width:520px; }
-.index-list .row-desc{ font-family:var(--font-body); font-size:23px; line-height:1.45; color:var(--ink); }
+.duel{ display:grid; gap:0; height:100%; }
+.duel.two{ grid-template-columns:1fr 1fr; }
+.duel.three{ grid-template-columns:1fr 1fr 1fr; }
+.duel .pane{ padding:0 50px; display:flex; flex-direction:column; gap:20px; }
+.duel .pane:first-child{ padding-left:0; }
+.duel .pane:last-child{ padding-right:0; }
+.duel .pane:not(:last-child){ border-right:1.5px solid var(--accent-line); }
+.duel .pane .p-tag{ font-family:var(--font-mono); font-size:var(--fs-mono-tag); color:var(--accent); letter-spacing:0.05em; }
+.duel .pane h3{ font-size:44px; line-height:1.0; }
+.duel .pane p{ font-family:var(--font-body); font-size:24px; line-height:1.5; color:var(--ink); }
+.duel .pane ul{ list-style:none; display:flex; flex-direction:column; gap:15px; }
+.duel .pane li{ font-family:var(--font-body); font-size:23px; line-height:1.4; color:var(--ink); position:relative; padding-left:34px; }
+.duel .pane li::before{ content:"·"; font-weight:700; color:var(--accent); position:absolute; left:0; top:0; }
+
+/* checklist marks (anti-leakage vs habits) */
+.checklist li::before{ content:"✓" !important; font-weight:700; color:var(--accent); }
+.crosslist li::before{ content:"✕" !important; font-weight:700; color:var(--accent); }
 
 /* ===========================================
-   COMPONENT: ledger table (dense hyperparameter/spec rows)
+   ARCHETYPE: spec-sheet (ledger as a designed table)
    =========================================== */
+.spec{ display:flex; flex-direction:column; border-top:3px solid var(--accent); }
+.spec .row{ display:grid; grid-template-columns:0.9fr 2.6fr 1.3fr; gap:36px; padding:22px 0; border-bottom:1px solid var(--accent-line); align-items:baseline; }
+.spec .row.head{ border-bottom:1.5px solid var(--accent); font-family:var(--font-body); font-weight:700; font-size:var(--fs-micro-sm); letter-spacing:0.16em; text-transform:uppercase; color:var(--accent); padding-bottom:16px; padding-top:16px; }
+.spec .row:not(.head) .c1{ font-family:var(--font-mono); font-size:24px; color:var(--accent); }
+.spec .row:not(.head) .c2{ font-family:var(--font-display); font-size:var(--fs-table-name); line-height:1.2; }
+.spec .row:not(.head) .c3{ font-family:var(--font-body); font-size:22px; color:var(--ink-soft); line-height:1.4; }
+/* legacy ledger kept identical for any residual use */
 .ledger{ display:flex; flex-direction:column; }
 .ledger .row{ display:grid; grid-template-columns:0.9fr 2.6fr 1.3fr; gap:36px; padding:22px 0; border-bottom:1px solid var(--ink-faint); align-items:baseline; }
 .ledger .head{ border-bottom:1.5px solid var(--ink); font-family:var(--font-body); font-weight:600; font-size:var(--fs-micro-sm); letter-spacing:0.16em; text-transform:uppercase; padding-bottom:18px; }
@@ -214,137 +341,256 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
 .ledger .row:not(.head) .c3{ font-family:var(--font-body); font-size:22px; color:var(--ink-soft); line-height:1.4; }
 
 /* ===========================================
-   COMPONENT: pixel-stack bar chart
+   ARCHETYPE: receipt (recap ticket)
+   =========================================== */
+.receipt{ border:1.5px solid var(--accent); max-width:1500px; }
+.receipt .r-head{ display:flex; justify-content:space-between; align-items:center; padding:22px 34px; background:var(--accent); color:var(--paper); }
+.receipt .r-head .t{ font-family:var(--font-body); font-weight:700; font-size:20px; letter-spacing:0.14em; text-transform:uppercase; }
+.receipt .r-head .n{ font-family:var(--font-mono); font-size:16px; letter-spacing:0.08em; }
+.receipt .r-body{ display:grid; grid-template-columns:1fr 1fr 1fr; }
+.receipt .r-item{ padding:34px 36px; display:flex; flex-direction:column; gap:14px; }
+.receipt .r-item:not(:last-child){ border-right:1px dashed var(--accent-line); }
+.receipt .r-item .num{ font-family:var(--font-mono); font-size:16px; color:var(--accent); letter-spacing:0.08em; }
+.receipt .r-item h3{ font-size:34px; line-height:1.05; }
+.receipt .r-item p{ font-family:var(--font-body); font-size:22px; line-height:1.45; color:var(--ink); }
+
+/* ===========================================
+   ARCHETYPE: stairs (boosting — descending corrective steps)
+   =========================================== */
+.stairs{ display:flex; align-items:flex-end; gap:0; height:300px; }
+.stairs .st{ flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:14px; }
+.stairs .st .box{ width:100%; background:var(--accent); border:1.5px solid var(--accent); }
+.stairs .st .box.err{ background:var(--accent-faint); }
+.stairs .st .cap{ font-family:var(--font-mono); font-size:15px; color:var(--ink); }
+
+/* ===========================================
+   ARCHETYPE: journey (pipeline as a full-bleed path, per-section color)
+   =========================================== */
+.journey{ display:flex; flex-wrap:wrap; gap:20px 18px; align-items:stretch; }
+.journey .node{ --step:var(--ink); flex:1 1 300px; min-width:270px; border:1.5px solid var(--step); border-left:8px solid var(--step); padding:22px 24px; display:flex; flex-direction:column; gap:10px; }
+.journey .node .n{ font-family:var(--font-mono); font-size:16px; color:var(--step); letter-spacing:0.06em; }
+.journey .node .t{ font-family:var(--font-body); font-weight:600; font-size:24px; color:var(--ink); line-height:1.2; }
+
+/* ===========================================
+   ARCHETYPE: chapter divider (per-section accent + 5-dot progress)
+   =========================================== */
+.slide--chapter .ch-index{ position:absolute; right:var(--edge); top:0; bottom:0; width:520px; display:flex; align-items:center; justify-content:center; z-index:1; pointer-events:none; }
+.slide--chapter .ch-ghost{ font-family:var(--font-display); font-weight:600; font-size:640px; line-height:0.7; color:var(--accent-faint); letter-spacing:-0.03em; }
+.slide--chapter .ch-num{ font-size:var(--fs-vbig); line-height:0.9; letter-spacing:-0.015em; color:var(--accent); }
+.slide--chapter .ch-title{ font-size:var(--fs-chapter); line-height:0.98; letter-spacing:-0.005em; margin-top:8px; }
+.slide--chapter .ch-sub{ font-family:var(--font-body); font-size:28px; color:var(--ink); margin-top:34px; max-width:1100px; line-height:1.5; }
+.ch-progress{ display:flex; gap:14px; align-items:center; margin-bottom:40px; }
+.ch-progress .dot{ width:20px; height:20px; border:2px solid var(--ink-faint); }
+.ch-progress .dot.on{ background:var(--accent); border-color:var(--accent); }
+
+/* ===========================================
+   COMPONENT: comparison grid (kept for a couple of true "3 equal" cases)
+   =========================================== */
+.compare-grid{ display:flex; gap:0; height:100%; }
+.compare-col{ flex:1; padding:0 48px; display:flex; flex-direction:column; gap:22px; }
+.compare-col:first-child{ padding-left:0; }
+.compare-col:not(:last-child){ border-right:1px solid var(--accent-line); }
+.compare-col .tag{ font-family:var(--font-mono); font-size:var(--fs-mono-tag); letter-spacing:0.06em; color:var(--accent); }
+.compare-col h3{ font-size:44px; line-height:1; margin:6px 0 10px; }
+.compare-col p{ font-family:var(--font-body); font-size:24px; line-height:1.5; color:var(--ink); }
+.compare-col ul{ list-style:none; display:flex; flex-direction:column; gap:14px; margin-top:6px; }
+.compare-col li{ font-family:var(--font-body); font-size:23px; line-height:1.4; color:var(--ink); position:relative; padding-left:26px; }
+.compare-col li::before{ content:"·"; font-weight:700; color:var(--accent); position:absolute; left:0; top:0; }
+
+/* ===========================================
+   COMPONENT: callouts — SOTA (inverted stamp) / AWAS (hatched outline)
+   Now accent-driven per section.
+   =========================================== */
+.callout-sota{ display:inline-flex; align-items:center; gap:22px; background:var(--accent); color:var(--paper); padding:24px 36px; }
+.callout-sota .tag{ font-family:var(--font-mono); font-weight:500; font-size:var(--fs-mono-tag); letter-spacing:0.08em; }
+.callout-sota .txt{ font-family:var(--font-body); font-weight:600; font-size:25px; }
+.callout-warn{ display:inline-flex; align-items:center; gap:22px; border:1.5px solid var(--accent); padding:22px 34px; background-image:repeating-linear-gradient(135deg, var(--accent-faint) 0 2px, transparent 2px 14px); }
+.callout-warn .tag{ font-family:var(--font-mono); font-weight:500; font-size:var(--fs-mono-tag); letter-spacing:0.08em; color:var(--accent); }
+.callout-warn .txt{ font-family:var(--font-body); font-weight:600; font-size:25px; color:var(--ink); }
+
+/* ===========================================
+   COMPONENT: index list (agenda masthead) — accent numerals
+   =========================================== */
+.index-list{ list-style:none; display:flex; flex-direction:column; }
+.index-list li{ display:flex; gap:44px; align-items:baseline; padding:24px 0; border-bottom:1px solid var(--ink-faint); }
+.index-list li:first-child{ padding-top:0; }
+.index-list .num{ font-family:var(--font-display); font-weight:600; font-size:56px; line-height:0.9; color:var(--accent); flex:none; width:100px; }
+.index-list .row-title{ font-size:var(--fs-row-headline); line-height:1.05; flex:none; width:500px; }
+.index-list .row-desc{ font-family:var(--font-body); font-size:22px; line-height:1.4; color:var(--ink); }
+
+/* ===========================================
+   COMPONENT: pixel-stack bar chart (distribution before/after)
    =========================================== */
 .pixel-stack{ display:flex; align-items:flex-end; gap:20px; height:280px; }
 .pixel-stack .stack{ flex:1; display:flex; flex-direction:column-reverse; gap:4px; height:100%; }
-.pixel-stack .stack .cell{ height:16px; background:var(--grid); flex:none; }
-.pixel-stack .stack .cell.on{ background:var(--ink); }
-.pixel-stack-axis{ display:flex; gap:20px; border-top:1.5px solid var(--ink); margin-top:14px; padding-top:14px; }
+.pixel-stack .stack .cell{ height:16px; background:var(--accent-faint); flex:none; }
+.pixel-stack .stack .cell.on{ background:var(--accent); }
+.pixel-stack-axis{ display:flex; gap:20px; border-top:1.5px solid var(--accent); margin-top:14px; padding-top:14px; }
 .pixel-stack-axis span{ flex:1; text-align:center; font-family:var(--font-mono); font-size:var(--fs-mono-tick); color:var(--ink); }
 
 /* ===========================================
-   COMPONENT: CV fold matrix — which fold is validation, per round
+   COMPONENT: CV fold matrix
    =========================================== */
 .cv-matrix{ display:flex; flex-direction:column; gap:16px; }
 .cv-matrix .fold-row{ display:flex; gap:14px; align-items:center; }
-.cv-matrix .fold-label{ font-family:var(--font-mono); font-size:var(--fs-mono-tick); color:var(--ink); width:170px; flex:none; letter-spacing:0.04em; }
+.cv-matrix .fold-label{ font-family:var(--font-mono); font-size:var(--fs-mono-tick); color:var(--accent); width:170px; flex:none; letter-spacing:0.04em; }
 .cv-matrix .cells{ display:flex; gap:12px; flex:1; }
-.cv-matrix .cell{ flex:1; height:48px; background:var(--grid); }
-.cv-matrix .cell.valid{ background:var(--ink); }
+.cv-matrix .cell{ flex:1; height:48px; background:var(--accent-faint); }
+.cv-matrix .cell.valid{ background:var(--accent); }
+
+/* stratified fold — stacked class proportions per fold */
+.strat{ display:flex; gap:22px; align-items:flex-end; height:300px; }
+.strat .col{ flex:1; display:flex; flex-direction:column; }
+.strat .col .stack{ display:flex; flex-direction:column; height:260px; border:1.5px solid var(--accent); }
+.strat .col .pos{ background:var(--accent); height:8%; }
+.strat .col .neg{ background:var(--accent-faint); flex:1; }
+.strat .col .lab{ text-align:center; font-family:var(--font-mono); font-size:15px; color:var(--ink); margin-top:12px; }
 
 /* ===========================================
-   COMPONENT: mini bar pair (before/after sample-count comparisons)
+   COMPONENT: mini bar pair (sampling counts) — bigger, dramatized
    =========================================== */
-.mini-bars{ display:flex; gap:28px; align-items:flex-end; height:180px; }
-.mini-bars .bar{ width:78px; background:var(--ink); flex:none; }
+.mini-bars{ display:flex; gap:28px; align-items:flex-end; height:200px; }
+.mini-bars .bar{ width:78px; background:var(--accent); flex:none; }
+.mini-bars .bar.minor{ background:var(--accent); }
+.mini-bars .bar.major{ background:var(--accent-faint); border:1.5px solid var(--accent); }
 .mini-bars-labels{ display:flex; gap:28px; margin-top:16px; }
 .mini-bars-labels span{ width:78px; text-align:center; font-family:var(--font-mono); font-size:var(--fs-mono-tick); color:var(--ink); }
 
-/* ===========================================
-   COMPONENT: flow diagram (pipeline steps + arrows)
-   =========================================== */
-.flow{ display:flex; flex-wrap:wrap; gap:22px; align-items:center; }
-.flow .step{ border:1.5px solid var(--ink); padding:22px 26px; display:flex; flex-direction:column; gap:10px; min-width:190px; }
-.flow .step .n{ font-family:var(--font-mono); font-size:var(--fs-mono-tick); color:var(--ink); letter-spacing:0.06em; }
-.flow .step .t{ font-family:var(--font-body); font-weight:600; font-size:23px; color:var(--ink); line-height:1.25; }
-.flow .arrow{ font-family:var(--font-mono); font-size:30px; color:var(--ink); opacity:0.5; }
+/* imbalance mega-bar (case-study hero) */
+.ratiobar{ display:flex; height:150px; border:1.5px solid var(--accent); }
+.ratiobar .maj{ background:var(--accent-faint); flex:0 0 92%; display:flex; align-items:center; padding-left:40px; }
+.ratiobar .min{ background:var(--accent); flex:0 0 8%; display:flex; align-items:center; justify-content:center; }
+.ratiobar .maj .l{ font-family:var(--font-display); font-size:52px; color:var(--ink); }
+.ratiobar .min .l{ font-family:var(--font-display); font-size:38px; color:var(--paper); }
 
 /* ===========================================
-   COMPONENT: content split (two-column slide layout — e.g. code + chart)
+   COMPONENT: flow diagram (kept for inline uses)
+   =========================================== */
+.flow{ display:flex; flex-wrap:wrap; gap:22px; align-items:center; }
+.flow .step{ border:1.5px solid var(--accent); padding:22px 26px; display:flex; flex-direction:column; gap:10px; min-width:190px; }
+.flow .step .n{ font-family:var(--font-mono); font-size:var(--fs-mono-tick); color:var(--accent); letter-spacing:0.06em; }
+.flow .step .t{ font-family:var(--font-body); font-weight:600; font-size:23px; color:var(--ink); line-height:1.25; }
+.flow .arrow{ font-family:var(--font-mono); font-size:30px; color:var(--accent); opacity:0.6; }
+
+/* ===========================================
+   COMPONENT: content split (generic two-column)
    =========================================== */
 .content-split{ display:flex; gap:64px; height:100%; align-items:flex-start; }
 .content-split > .col{ min-width:0; }
 .content-split .panel-label{ margin-bottom:28px; }
 
 /* ===========================================
-   COMPONENT: horizontal bar chart (ranked values, e.g. feature importance)
+   COMPONENT: horizontal bar chart (feature importance)
    =========================================== */
 .hbar-chart{ display:flex; flex-direction:column; gap:20px; }
 .hbar-chart .row{ display:flex; align-items:center; gap:18px; }
 .hbar-chart .row .name{ font-family:var(--font-mono); font-size:16px; color:var(--ink); width:230px; flex:none; text-align:right; letter-spacing:0.02em; }
-.hbar-chart .row .track{ flex:1; height:28px; background:var(--grid); position:relative; }
-.hbar-chart .row .fill{ height:100%; background:var(--ink); }
-.hbar-chart .row .val{ font-family:var(--font-mono); font-size:15px; color:var(--ink); width:52px; flex:none; opacity:0.65; }
+.hbar-chart .row .track{ flex:1; height:28px; background:var(--accent-faint); position:relative; }
+.hbar-chart .row .fill{ height:100%; background:var(--accent); }
+.hbar-chart .row .val{ font-family:var(--font-mono); font-size:15px; color:var(--accent); width:52px; flex:none; }
 
 /* ===========================================
-   COMPONENT: confusion matrix (2x2 predicted x actual)
+   COMPONENT: confusion matrix (2x2) — hero size on its slide
    =========================================== */
 .cmatrix{ display:grid; grid-template-columns:190px 1fr 1fr; grid-template-rows:auto 1fr 1fr; gap:4px; height:100%; }
-.cmatrix .axis-label{ font-family:var(--font-mono); font-size:15px; letter-spacing:0.08em; color:var(--ink); text-transform:uppercase; display:flex; align-items:center; justify-content:center; text-align:center; padding:8px; }
-.cmatrix .cell{ border:1.5px solid var(--ink); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
-.cmatrix .cell .tag{ font-family:var(--font-mono); font-size:16px; letter-spacing:0.1em; color:var(--ink); }
+.cmatrix .axis-label{ font-family:var(--font-mono); font-size:15px; letter-spacing:0.08em; color:var(--accent); text-transform:uppercase; display:flex; align-items:center; justify-content:center; text-align:center; padding:8px; }
+.cmatrix .cell{ border:1.5px solid var(--accent); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
+.cmatrix .cell .tag{ font-family:var(--font-mono); font-size:16px; letter-spacing:0.1em; color:var(--accent); }
 .cmatrix .cell .lbl{ font-family:var(--font-display); font-size:32px; color:var(--ink); }
-.cmatrix .cell.hit{ background:var(--ink); }
+.cmatrix .cell.hit{ background:var(--accent); }
 .cmatrix .cell.hit .tag, .cmatrix .cell.hit .lbl{ color:var(--paper); }
 
 /* ===========================================
-   COMPONENT: mini ensemble diagrams (bagging / boosting / stacking)
+   COMPONENT: mini ensemble diagrams (taxonomy — distinct per column)
    =========================================== */
 .mini-diagram{ display:flex; flex-direction:column; align-items:center; gap:12px; margin:26px 0; }
 .mini-diagram .md-row{ display:flex; gap:8px; align-items:flex-end; }
-.mini-diagram .md-box{ width:44px; height:14px; background:var(--ink); flex:none; }
+.mini-diagram .md-box{ width:44px; height:14px; background:var(--accent); flex:none; }
 .mini-diagram .md-box.wide{ width:150px; }
-.mini-diagram .md-box.outline{ background:var(--paper); border:1.5px solid var(--ink); }
-.mini-diagram .md-arrow{ font-family:var(--font-mono); font-size:15px; color:var(--ink); opacity:0.75; letter-spacing:0.04em; }
-.mini-diagram .md-arrow-inline{ font-family:var(--font-mono); font-size:18px; color:var(--ink); opacity:0.6; }
+.mini-diagram .md-box.outline{ background:var(--paper); border:1.5px solid var(--accent); }
+.mini-diagram .md-arrow{ font-family:var(--font-mono); font-size:15px; color:var(--accent); opacity:0.85; letter-spacing:0.04em; }
+.mini-diagram .md-arrow-inline{ font-family:var(--font-mono); font-size:18px; color:var(--accent); opacity:0.7; }
+
+/* decision tree (annotated single object) */
+.tree{ position:relative; display:flex; flex-direction:column; align-items:center; gap:44px; }
+.tree .lvl{ display:flex; justify-content:center; gap:64px; position:relative; z-index:2; }
+.tree .tnode{ width:96px; height:96px; border:1.5px solid var(--accent); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:15px; color:var(--ink); background:var(--paper); text-align:center; }
+.tree .tnode.root{ background:var(--accent); color:var(--paper); border-color:var(--accent); }
+.tree .tnode.leaf{ border-style:solid; }
+.tree .connect{ position:absolute; inset:0; z-index:1; pointer-events:none; }
+
+/* forest (many small trees) */
+.forest{ display:flex; gap:14px; flex-wrap:wrap; }
+.forest .glyph-tree{ width:34px; height:44px; position:relative; }
+.forest .glyph-tree::before{ content:""; position:absolute; left:50%; top:0; width:2px; height:100%; background:var(--accent); transform:translateX(-50%); }
+.forest .glyph-tree::after{ content:""; position:absolute; left:50%; top:8px; width:22px; height:22px; border:1.5px solid var(--accent); transform:translateX(-50%) rotate(45deg); background:var(--accent-faint); }
+
+/* small search-strategy visuals (grid / random / guided) */
+.searchviz{ width:100%; height:150px; border:1.5px solid var(--accent-line); position:relative; }
+.searchviz i{ position:absolute; width:12px; height:12px; background:var(--accent); border-radius:50%; }
+.searchviz.guided .path{ position:absolute; inset:0; }
+
+/* balance scale (class weights) */
+.scale{ display:flex; flex-direction:column; align-items:center; gap:0; }
+.scale .beam{ width:420px; height:6px; background:var(--accent); position:relative; }
+.scale .pan{ display:flex; justify-content:space-between; width:460px; margin-top:2px; }
+.scale .pan .p{ width:120px; text-align:center; }
+.scale .pan .p .w{ display:inline-block; background:var(--accent); }
+.scale .fulcrum{ width:0; height:0; border-left:26px solid transparent; border-right:26px solid transparent; border-bottom:44px solid var(--accent); }
+
+/* PR curve + threshold slider */
+.prcurve{ width:100%; height:320px; border-left:1.5px solid var(--accent); border-bottom:1.5px solid var(--accent); position:relative; }
+.prcurve .curve{ position:absolute; left:0; bottom:0; width:100%; height:100%; }
+.prcurve .thr{ position:absolute; top:0; bottom:0; width:2px; background:var(--accent); left:62%; }
+.prcurve .thr .lab{ position:absolute; top:-32px; left:50%; transform:translateX(-50%); font-family:var(--font-mono); font-size:14px; color:var(--accent); white-space:nowrap; }
+.prcurve .ax{ position:absolute; font-family:var(--font-mono); font-size:13px; color:var(--ink-60); }
 
 /* ===========================================
-   COMPONENT: pixel-glitch decorative column
+   COMPONENT: pixel-glitch decorative column (kept, accent-aware)
    =========================================== */
 .pixel-glitch{ position:absolute; top:0; bottom:0; width:220px; display:flex; flex-direction:column; z-index:1; pointer-events:none; opacity:0.9; }
 .pixel-glitch.right{ right:0; }
 .pixel-glitch.left{ left:0; }
-.pixel-glitch .pg{ height:8.333%; background-image:repeating-linear-gradient(to right, var(--ink) 0 2px, transparent 2px 8px); }
+.pixel-glitch .pg{ height:8.333%; background-image:repeating-linear-gradient(to right, var(--accent) 0 2px, transparent 2px 8px); }
 .pixel-glitch.left .pg{ margin-right:auto; }
 .pixel-glitch.right .pg{ margin-left:auto; }
 
 /* ===========================================
-   COMPONENT: QR-style mosaic patch
+   SPECTRUM — the 5-chapter colour journey (cover + closing bookends)
    =========================================== */
-.qr-block{ display:grid; grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(8,1fr); gap:2px; background:var(--paper); padding:6px; box-shadow:0 0 0 2px var(--paper); width:104px; height:104px; z-index:3; position:relative; }
-.qr-block .cell{ background:var(--grid); }
-.qr-block .cell.on{ background:var(--ink); }
+.spectrum-rail{ position:absolute; right:var(--edge); top:150px; bottom:172px; width:120px; display:flex; flex-direction:column; z-index:2; }
+.spectrum-rail .band{ flex:1; display:flex; align-items:center; padding-left:16px; position:relative; }
+.spectrum-rail .band span{ font-family:var(--font-mono); font-size:14px; letter-spacing:0.06em; color:var(--paper); writing-mode:vertical-rl; transform:rotate(180deg); }
+.spectrum-row{ display:flex; height:26px; width:100%; max-width:1000px; }
+.spectrum-row .band{ flex:1; }
 
 /* ===========================================
-   SLIDE TYPE: cover
+   SLIDE TYPE: cover / statement / colophon
    =========================================== */
 .slide--cover .title-display{ font-size:var(--fs-hero); line-height:0.92; letter-spacing:-0.008em; margin:44px 0 40px; }
-.slide--cover .title-display em{ font-style:italic; }
+.slide--cover .title-display em{ font-style:italic; color:var(--accent); }
 .slide--cover .index-strip{ display:flex; flex-wrap:wrap; gap:0; margin:12px 0 60px; }
 .slide--cover .index-strip span{ font-family:var(--font-body); font-weight:500; font-size:26px; color:var(--ink); padding:0 30px; border-right:1px solid var(--ink-faint); }
 .slide--cover .index-strip span:first-child{ padding-left:0; }
 .slide--cover .index-strip span:last-child{ border-right:none; }
 .slide--cover .meta-row{ display:flex; gap:0; font-family:var(--font-mono); font-size:var(--fs-mono-chrome); letter-spacing:0.06em; color:var(--ink); border-top:1px solid var(--ink); padding-top:24px; width:100%; justify-content:space-between; }
 
-/* ===========================================
-   SLIDE TYPE: chapter divider
-   =========================================== */
-.slide--chapter .ch-num{ font-size:var(--fs-vbig); line-height:0.9; letter-spacing:-0.015em; }
-.slide--chapter .ch-title{ font-size:var(--fs-chapter); line-height:0.98; letter-spacing:-0.005em; margin-top:8px; }
-.slide--chapter .ch-sub{ font-family:var(--font-body); font-size:28px; color:var(--ink); margin-top:34px; max-width:1100px; line-height:1.5; }
-
-/* ===========================================
-   SLIDE TYPE: statement (one big idea)
-   =========================================== */
 .slide--statement .stmt{ font-size:var(--fs-manifesto); line-height:1.06; letter-spacing:-0.005em; max-width:1500px; }
-.slide--statement .stmt em{ font-style:italic; }
+.slide--statement .stmt em{ font-style:italic; color:var(--accent); }
 .slide--statement .stmt-sub{ font-family:var(--font-body); font-size:30px; line-height:1.5; color:var(--ink); max-width:1300px; margin-top:40px; }
 
-/* ===========================================
-   SLIDE TYPE: colophon (closing)
-   =========================================== */
 .slide--colophon .frame{ display:flex; flex-direction:column; justify-content:center; align-items:flex-end; text-align:right; }
 .slide--colophon .close-title{ font-size:var(--fs-closing); line-height:0.96; }
 
 /* ===========================================
    EDIT MODE — inline editing affordance
+   Outline now only shows while actually editing (not always-on).
    =========================================== */
 .edit-hotzone{ position:fixed; top:0; left:0; width:80px; height:80px; z-index:10000; cursor:pointer; }
 .edit-toggle{ position:fixed; top:18px; left:18px; z-index:10001; opacity:0; pointer-events:none; transition:opacity .3s ease;
     width:52px; height:52px; border:1.5px solid var(--ink); background:var(--paper); color:var(--ink); font-size:22px; cursor:pointer; }
 .edit-toggle.show,.edit-toggle.active{ opacity:1; pointer-events:auto; }
-[contenteditable="true"]{ outline:1.5px dashed var(--ink-soft); outline-offset:6px; cursor:text; }
+.deck-stage.editing [contenteditable="true"]{ outline:1.5px dashed var(--ink-soft); outline-offset:6px; cursor:text; }
 .edit-savebar{ position:fixed; bottom:18px; right:18px; z-index:10001; display:none; gap:12px; }
 .edit-savebar.show{ display:flex; }
 .edit-savebar button{ font-family:var(--font-mono); font-size:15px; letter-spacing:0.05em; padding:14px 22px; background:var(--ink); color:var(--paper); border:none; cursor:pointer; text-transform:uppercase; }
@@ -367,10 +613,16 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
 
         <!-- ============ 00 · PEMBUKA ============ -->
 
-        <!-- Slide 1: Cover -->
-        <section class="slide slide--cover active visible">
-            <div class="pixel-glitch right"><div class="pg" style="width:100%"></div><div class="pg" style="width:70%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:52%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:38%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:64%"></div></div>
-            <div class="frame frame--loose" style="align-items:flex-start; text-align:left;">
+        <!-- Slide 1: Cover — hero title + 5-chapter spectrum rail -->
+        <section class="slide s-open slide--cover active visible">
+            <div class="spectrum-rail reveal r4" aria-hidden="true">
+                <div class="band" style="background:#EE5A24"><span>Feature Eng.</span></div>
+                <div class="band" style="background:#1F8A4C"><span>Ensemble</span></div>
+                <div class="band" style="background:#6B2FB3"><span>Cross-Val.</span></div>
+                <div class="band" style="background:#D81E3F"><span>Imbalance</span></div>
+                <div class="band" style="background:#C6900F"><span>SOTA Playbook</span></div>
+            </div>
+            <div class="frame frame--loose" style="align-items:flex-start; text-align:left; right:340px;">
                 <p class="kicker reveal r1" contenteditable="true">ML Competition Bulletin — No. 01</p>
                 <h1 class="title-display reveal r2" contenteditable="true">Dari Fitur<br>ke <em>Juara</em></h1>
                 <div class="index-strip reveal r3">
@@ -384,42 +636,45 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
             </div>
         </section>
 
-        <!-- Slide 2: Agenda -->
-        <section class="slide">
+        <!-- Slide 2: Agenda — masthead index, accent numerals per chapter -->
+        <section class="slide s-open">
             <div class="frame">
-                <p class="kicker reveal r1">Peta Perjalanan</p>
-                <h2 class="reveal r2" style="font-size:var(--fs-headline-idx); line-height:0.98; margin:30px 0 64px; max-width:1500px;" contenteditable="true">Empat pilar menuju model juara — ditutup satu playbook kompetisi.</h2>
+                <p class="eyebrow reveal r1">Peta Perjalanan</p>
+                <h2 class="reveal r2" style="font-size:var(--fs-headline-idx); line-height:0.98; margin:22px 0 48px; max-width:1500px;" contenteditable="true">Empat pilar menuju model juara — ditutup satu playbook kompetisi.</h2>
                 <ul class="index-list reveal r3">
-                    <li><span class="num">01</span><span class="row-title" contenteditable="true">Feature Engineering</span><span class="row-desc" contenteditable="true">Encoding, scaling, transformasi distribusi — fondasi sebelum model apapun disentuh.</span></li>
-                    <li><span class="num">02</span><span class="row-title" contenteditable="true">Ensemble Learning</span><span class="row-desc" contenteditable="true">Random Forest, XGBoost, dan kenapa "banyak model lemah" mengalahkan satu model kuat.</span></li>
-                    <li><span class="num">03</span><span class="row-title" contenteditable="true">Cross-Validation</span><span class="row-desc" contenteditable="true">Cara mengukur performa yang tidak menipu diri sendiri — dan tidak menipu leaderboard.</span></li>
-                    <li><span class="num">04</span><span class="row-title" contenteditable="true">Imbalanced Data</span><span class="row-desc" contenteditable="true">Saat kelas positif langka: metrik, sampling, dan threshold yang benar.</span></li>
-                    <li><span class="num">05</span><span class="row-title" contenteditable="true">SOTA Playbook</span><span class="row-desc" contenteditable="true">Merangkai semuanya jadi satu pipeline ala top-tier kompetisi.</span></li>
+                    <li style="--accent:#EE5A24;"><span class="num">01</span><span class="row-title" contenteditable="true">Feature Engineering</span><span class="row-desc" contenteditable="true">Encoding, scaling, transformasi distribusi — fondasi sebelum model apapun disentuh.</span></li>
+                    <li style="--accent:#1F8A4C;"><span class="num">02</span><span class="row-title" contenteditable="true">Ensemble Learning</span><span class="row-desc" contenteditable="true">Random Forest, XGBoost, dan kenapa "banyak model lemah" mengalahkan satu model kuat.</span></li>
+                    <li style="--accent:#6B2FB3;"><span class="num">03</span><span class="row-title" contenteditable="true">Cross-Validation</span><span class="row-desc" contenteditable="true">Cara mengukur performa yang tidak menipu diri sendiri — dan tidak menipu leaderboard.</span></li>
+                    <li style="--accent:#D81E3F;"><span class="num">04</span><span class="row-title" contenteditable="true">Imbalanced Data</span><span class="row-desc" contenteditable="true">Saat kelas positif langka: metrik, sampling, dan threshold yang benar.</span></li>
+                    <li style="--accent:#C6900F;"><span class="num">05</span><span class="row-title" contenteditable="true">SOTA Playbook</span><span class="row-desc" contenteditable="true">Merangkai semuanya jadi satu pipeline ala top-tier kompetisi.</span></li>
                 </ul>
             </div>
         </section>
 
-        <!-- Slide 3: Case study binder -->
-        <section class="slide">
-            <div class="pixel-glitch right" style="width:160px; opacity:0.5"><div class="pg" style="width:100%"></div><div class="pg" style="width:60%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:44%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:76%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:30%"></div></div>
+        <!-- Slide 3: Case study — the ±95:5 imbalance dramatised as one mega-bar -->
+        <section class="slide s-open">
             <div class="frame">
-                <p class="kicker reveal r1">Studi Kasus Pengikat</p>
-                <p class="ed-callout reveal r2" style="max-width:1600px; margin:36px 0 56px;" contenteditable="true">Satu dataset dipakai di seluruh sesi: <em style="font-style:italic">prediksi churn pelanggan</em> — fitur campuran, kelas sangat timpang.</p>
-                <div class="compare-grid reveal r3" style="max-width:1650px;">
-                    <div class="compare-col">
-                        <span class="tag">FITUR</span>
-                        <h3>Campuran</h3>
-                        <p>Numerik (durasi langganan, tagihan), kategorikal (paket, wilayah), dan datetime (tanggal daftar).</p>
+                <p class="eyebrow reveal r1">Studi Kasus Pengikat</p>
+                <p class="ed-callout reveal r2" style="max-width:1620px; margin:30px 0 44px;" contenteditable="true">Satu dataset dipakai di seluruh sesi: <em style="font-style:italic; color:var(--accent)">prediksi churn pelanggan</em> — fitur campuran, kelas sangat timpang.</p>
+                <div class="ratiobar reveal r3">
+                    <div class="maj"><span class="l">95% bertahan</span></div>
+                    <div class="min"><span class="l">5%</span></div>
+                </div>
+                <div class="reveal r4" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0; margin-top:44px;">
+                    <div style="padding-right:44px; border-right:1px solid var(--accent-line);">
+                        <span class="tag" style="font-family:var(--font-mono); font-size:20px; color:var(--accent);">FITUR</span>
+                        <h3 style="font-size:34px; margin:8px 0 10px;" contenteditable="true">Campuran</h3>
+                        <p style="font-family:var(--font-body); font-size:22px; line-height:1.45; color:var(--ink);" contenteditable="true">Numerik (durasi langganan, tagihan), kategorikal (paket, wilayah), dan datetime (tanggal daftar).</p>
                     </div>
-                    <div class="compare-col">
-                        <span class="tag">TARGET</span>
-                        <h3>Churn = 1</h3>
-                        <p>Biner: pelanggan berhenti (1) atau bertahan (0). Hanya sebagian kecil yang churn.</p>
+                    <div style="padding:0 44px; border-right:1px solid var(--accent-line);">
+                        <span class="tag" style="font-family:var(--font-mono); font-size:20px; color:var(--accent);">TARGET</span>
+                        <h3 style="font-size:34px; margin:8px 0 10px;" contenteditable="true">Churn = 1</h3>
+                        <p style="font-family:var(--font-body); font-size:22px; line-height:1.45; color:var(--ink);" contenteditable="true">Biner: pelanggan berhenti (1) atau bertahan (0). Hanya sebagian kecil yang churn.</p>
                     </div>
-                    <div class="compare-col">
-                        <span class="tag">TANTANGAN</span>
-                        <h3 style="font-size:40px">±95 : 5</h3>
-                        <p>Rasio kelas timpang — tepat medan tempur untuk semua teknik hari ini.</p>
+                    <div style="padding-left:44px;">
+                        <span class="tag" style="font-family:var(--font-mono); font-size:20px; color:var(--accent);">TANTANGAN</span>
+                        <h3 style="font-size:34px; margin:8px 0 10px;" contenteditable="true">±95 : 5</h3>
+                        <p style="font-family:var(--font-body); font-size:22px; line-height:1.45; color:var(--ink);" contenteditable="true">Rasio kelas timpang — tepat medan tempur untuk semua teknik hari ini.</p>
                     </div>
                 </div>
             </div>
@@ -427,50 +682,57 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
 
         <!-- ============ 01 · FEATURE ENGINEERING ============ -->
 
-        <!-- Slide 4: Chapter divider 01 -->
-        <section class="slide slide--chapter">
-            <div class="pixel-glitch right"><div class="pg" style="width:100%"></div><div class="pg" style="width:80%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:60%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:40%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:70%"></div></div>
-            <div class="frame frame--loose" style="align-items:flex-start; text-align:left;">
+        <!-- Slide 4: Chapter divider 01 — accent, ghost numeral, 5-dot progress -->
+        <section class="slide s-fe slide--chapter">
+            <div class="ch-index" aria-hidden="true"><span class="ch-ghost">01</span></div>
+            <div class="frame frame--loose" style="align-items:flex-start; text-align:left; right:520px;">
+                <div class="ch-progress reveal r1"><span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
                 <h2 class="ch-num reveal r1" contenteditable="true">01</h2>
                 <h2 class="ch-title reveal r2" contenteditable="true">Feature Engineering</h2>
                 <p class="ch-sub reveal r3" contenteditable="true">Encoding, scaling, dan transformasi — mengubah data mentah jadi bahasa yang dimengerti model.</p>
             </div>
         </section>
 
-        <!-- Slide 5: Features > Models -->
-        <section class="slide slide--statement">
-            <div class="frame frame--loose" style="align-items:flex-start; text-align:left;">
-                <p class="kicker reveal r1">01 — Feature Engineering</p>
+        <!-- Slide 5: Statement "Fitur > Model" — poster w/ giant operator glyph -->
+        <section class="slide s-fe">
+            <div class="poster tl">
+                <span class="glyph" style="font-size:760px; right:60px; bottom:-120px;" aria-hidden="true">&gt;</span>
+                <p class="eyebrow p-kicker reveal r1">01 — Feature Engineering</p>
                 <p class="stmt reveal r2" contenteditable="true">Fitur yang baik mengalahkan model yang canggih.</p>
                 <p class="stmt-sub reveal r3" contenteditable="true">Di leaderboard kompetisi, selisih skor top 10 sering ditentukan oleh feature engineering — bukan pilihan algoritma.</p>
             </div>
         </section>
 
-        <!-- Slide 6: Peta tipe data -->
-        <section class="slide">
+        <!-- Slide 6: Four data types — 2x2 quadrant with type-motifs -->
+        <section class="slide s-fe">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-stack reveal r1">
+                    <span class="eyebrow">Tipe Data</span>
                     <h2 contenteditable="true">Empat Jenis Data, Empat Perlakuan Berbeda</h2>
-                    <span class="lab-tag">TIPE DATA</span>
+                    <div class="rule"></div>
                 </div>
-                <div class="compare-grid reveal r2">
-                    <div class="compare-col">
-                        <span class="tag">NUMERIK</span>
+                <div class="quad reveal r2" style="height:calc(100% - 200px);">
+                    <div class="cell">
+                        <div class="motif m-num" aria-hidden="true"><i></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i></i><i class="o"></i></div>
+                        <span class="q-tag">NUMERIK</span>
                         <h3 contenteditable="true">Kontinu / Diskrit</h3>
                         <p contenteditable="true">Tagihan bulanan, durasi langganan. Sensitif terhadap skala pada model linear/jarak.</p>
                     </div>
-                    <div class="compare-col">
-                        <span class="tag">KATEGORIKAL</span>
+                    <div class="cell">
+                        <div class="motif" aria-hidden="true"><span class="m-chip">plan</span><span class="m-chip">region</span></div>
+                        <span class="q-tag">KATEGORIKAL</span>
                         <h3 contenteditable="true">Nominal / Ordinal</h3>
                         <p contenteditable="true">Paket langganan, wilayah. Wajib diubah jadi angka lewat encoding.</p>
                     </div>
-                    <div class="compare-col">
-                        <span class="tag">DATETIME</span>
+                    <div class="cell">
+                        <div class="motif m-cal" aria-hidden="true"><i style="height:14px"></i><i style="height:26px"></i><i style="height:20px"></i><i style="height:32px"></i><i style="height:16px"></i></div>
+                        <span class="q-tag">DATETIME</span>
                         <h3 contenteditable="true">Tanggal &amp; Waktu</h3>
                         <p contenteditable="true">Tanggal daftar, transaksi terakhir. Sumber fitur turunan paling kaya.</p>
                     </div>
-                    <div class="compare-col">
-                        <span class="tag">TEKS</span>
+                    <div class="cell">
+                        <div class="motif m-txt" aria-hidden="true"><i style="width:52px"></i><i style="width:38px"></i><i style="width:46px"></i></div>
+                        <span class="q-tag">TEKS</span>
                         <h3 contenteditable="true">Bebas / Semi-terstruktur</h3>
                         <p contenteditable="true">Catatan CS, ulasan. Butuh representasi khusus (TF-IDF, embedding).</p>
                     </div>
@@ -478,141 +740,182 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
             </div>
         </section>
 
-        <!-- Slide 7: Encoding kenapa perlu -->
-        <section class="slide slide--statement">
-            <div class="frame frame--loose" style="align-items:flex-start; text-align:left;">
-                <p class="kicker reveal r1">Encoding</p>
+        <!-- Slide 7: Statement "Model hanya bicara angka" — poster, bottom anchor -->
+        <section class="slide s-fe">
+            <div class="poster bl">
+                <span class="glyph" style="font-size:300px; right:120px; top:120px; font-family:var(--font-mono); font-weight:400;" aria-hidden="true">01</span>
+                <p class="eyebrow p-kicker reveal r1">Encoding</p>
                 <p class="stmt reveal r2" contenteditable="true">Model hanya bicara angka.</p>
                 <p class="stmt-sub reveal r3" contenteditable="true">Kolom kategorikal harus diubah jadi representasi numerik sebelum masuk ke model manapun — caranya menentukan seberapa banyak informasi yang bertahan.</p>
             </div>
         </section>
 
-        <!-- Slide 8: Label & Ordinal Encoding -->
-        <section class="slide">
+        <!-- Slide 8: Label & Ordinal Encoding — annotated mapping + AWAS -->
+        <section class="slide s-fe">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-corner reveal r1">
+                    <span class="tag">ENCODING · 01</span>
                     <h2 contenteditable="true">Label &amp; Ordinal Encoding</h2>
-                    <span class="lab-tag">ENCODING · 01</span>
                 </div>
-                <ul class="body-list reveal r2" style="max-width:1550px;">
-                    <li contenteditable="true">Setiap kategori dipetakan ke satu angka bulat (0, 1, 2, …).</li>
-                    <li contenteditable="true">Aman kalau kategori punya urutan alami (ordinal): Rendah → Sedang → Tinggi.</li>
-                    <li contenteditable="true">Untuk model berbasis tree (RF, XGBoost), label encoding pada nominal biasanya tetap aman — tree bisa split di titik manapun.</li>
-                </ul>
-                <div class="callout-warn reveal r3" style="margin-top:52px;">
+                <div class="split a reveal r2">
+                    <ul class="body-list" style="align-self:center;">
+                        <li contenteditable="true">Setiap kategori dipetakan ke satu angka bulat (0, 1, 2, …).</li>
+                        <li contenteditable="true">Aman kalau kategori punya urutan alami (ordinal): Rendah → Sedang → Tinggi.</li>
+                        <li contenteditable="true">Untuk model berbasis tree (RF, XGBoost), label encoding pada nominal biasanya tetap aman — tree bisa split di titik manapun.</li>
+                    </ul>
+                    <div style="align-self:center;">
+                        <p class="eyebrow" style="margin-bottom:24px;">Contoh Ordinal</p>
+                        <div class="mapping" aria-hidden="true">
+                            <div class="m-row"><span class="m-cat">Rendah</span><span class="m-arrow">→</span><span class="m-val">0</span></div>
+                            <div class="m-row"><span class="m-cat">Sedang</span><span class="m-arrow">→</span><span class="m-val">1</span></div>
+                            <div class="m-row"><span class="m-cat">Tinggi</span><span class="m-arrow">→</span><span class="m-val">2</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="callout-warn reveal r3" style="margin-top:20px;">
                     <span class="tag">AWAS</span>
                     <span class="txt" contenteditable="true">Model linear/KNN membaca "2 &gt; 1" sebagai jarak nyata — nominal yang di-label-encode jadi menyesatkan.</span>
                 </div>
             </div>
         </section>
 
-        <!-- Slide 9: One-Hot Encoding -->
-        <section class="slide">
+        <!-- Slide 9: One-Hot Encoding — binary explosion + dimension bars -->
+        <section class="slide s-fe">
             <div class="frame">
-                <div class="topbar reveal r1">
-                    <h2 contenteditable="true">One-Hot Encoding</h2>
-                    <span class="lab-tag">ENCODING · 02</span>
+                <div class="hdr-bar reveal r1">
+                    <div class="bar"></div>
+                    <div class="txt"><span class="eyebrow">Encoding · 02</span><h2 contenteditable="true">One-Hot Encoding</h2></div>
                 </div>
-                <ul class="body-list reveal r2" style="max-width:1550px;">
-                    <li contenteditable="true">Setiap kategori jadi kolom biner sendiri (0/1) — tidak ada urutan tersirat.</li>
-                    <li contenteditable="true">Cocok untuk kategori nominal berkardinalitas rendah–sedang.</li>
-                    <li contenteditable="true">Kardinalitas tinggi → ledakan dimensi, matriks jadi sangat sparse dan lambat.</li>
-                </ul>
-                <div class="ledger reveal r3" style="max-width:900px; margin-top:52px;">
-                    <div class="row head"><span>KARDINALITAS</span><span>KOLOM BARU</span><span>DAMPAK</span></div>
-                    <div class="row"><span class="c1" contenteditable="true">5 kategori</span><span class="c2" contenteditable="true">+5 kolom</span><span class="c3" contenteditable="true">aman</span></div>
-                    <div class="row"><span class="c1" contenteditable="true">500 kategori</span><span class="c2" contenteditable="true">+500 kolom</span><span class="c3" contenteditable="true">sparse, berat</span></div>
+                <div class="split a reveal r2">
+                    <ul class="body-list" style="align-self:center;">
+                        <li contenteditable="true">Setiap kategori jadi kolom biner sendiri (0/1) — tidak ada urutan tersirat.</li>
+                        <li contenteditable="true">Cocok untuk kategori nominal berkardinalitas rendah–sedang.</li>
+                        <li contenteditable="true">Kardinalitas tinggi → ledakan dimensi, matriks jadi sangat sparse dan lambat.</li>
+                    </ul>
+                    <div style="align-self:center; display:flex; flex-direction:column; gap:40px;">
+                        <div class="onehot" aria-hidden="true">
+                            <span class="src">region = "Barat"</span>
+                            <span class="to">→</span>
+                            <div class="cols"><span class="bit on">1</span><span class="bit">0</span><span class="bit">0</span></div>
+                        </div>
+                        <div class="dimbars">
+                            <div class="db"><span class="lab">5 kategori</span><div class="track"><div class="fill" style="width:12%"></div></div><span class="val">+5 kolom · aman</span></div>
+                            <div class="db"><span class="lab">500 kategori</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="val">+500 kolom · sparse, berat</span></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- Slide 10: Target/Mean Encoding + leakage -->
-        <section class="slide">
+        <!-- Slide 10: Target / Mean Encoding — substitution + leakage "peek" -->
+        <section class="slide s-fe">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-corner reveal r1">
+                    <span class="tag">ENCODING · 03 &nbsp;—&nbsp; ★ SOTA</span>
                     <h2 contenteditable="true">Target / Mean Encoding</h2>
-                    <span class="lab-tag">ENCODING · 03 — ★ SOTA</span>
                 </div>
-                <ul class="body-list reveal r2" style="max-width:1550px;">
-                    <li contenteditable="true">Ganti setiap kategori dengan rata-rata target pada kategori itu.</li>
-                    <li contenteditable="true">Sangat ampuh untuk kardinalitas tinggi (city, merchant_id, product_id).</li>
-                    <li contenteditable="true">Tidak menambah dimensi — satu kolom, padat informasi.</li>
-                </ul>
-                <div class="callout-warn reveal r3" style="margin-top:52px;">
+                <div class="split b reveal r2">
+                    <div style="align-self:center;">
+                        <p class="eyebrow" style="margin-bottom:24px;">Substitusi rata-rata target</p>
+                        <div class="mapping" aria-hidden="true">
+                            <div class="m-row"><span class="m-cat" style="min-width:180px">Kota A</span><span class="m-arrow">→</span><span class="m-val" style="width:auto; padding:0 16px;">0.07</span></div>
+                            <div class="m-row"><span class="m-cat" style="min-width:180px">Kota B</span><span class="m-arrow">→</span><span class="m-val" style="width:auto; padding:0 16px;">0.42</span></div>
+                            <div class="m-row"><span class="m-cat" style="min-width:180px">Kota C</span><span class="m-arrow">→</span><span class="m-val" style="width:auto; padding:0 16px;">0.15</span></div>
+                        </div>
+                    </div>
+                    <ul class="body-list" style="align-self:center;">
+                        <li contenteditable="true">Ganti setiap kategori dengan rata-rata target pada kategori itu.</li>
+                        <li contenteditable="true">Sangat ampuh untuk kardinalitas tinggi (city, merchant_id, product_id).</li>
+                        <li contenteditable="true">Tidak menambah dimensi — satu kolom, padat informasi.</li>
+                    </ul>
+                </div>
+                <div class="callout-warn reveal r3" style="margin-top:20px;">
                     <span class="tag">AWAS LEAKAGE</span>
                     <span class="txt" contenteditable="true">Menghitung mean target dari SELURUH data — termasuk baris itu sendiri — berarti target bocor ke fitur.</span>
                 </div>
             </div>
         </section>
 
-        <!-- Slide 11: Target Encoding yang benar -->
-        <section class="slide">
+        <!-- Slide 11: Target Encoding yang Aman — split w/ OOF fold strip + SOTA -->
+        <section class="slide s-fe">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-stack reveal r1">
+                    <span class="eyebrow">Encoding · 04 — ★ SOTA</span>
                     <h2 contenteditable="true">Target Encoding yang Aman</h2>
-                    <span class="lab-tag">ENCODING · 04 — ★ SOTA</span>
+                    <div class="rule"></div>
                 </div>
-                <ul class="body-list reveal r2" style="max-width:1600px;">
-                    <li contenteditable="true"><b>Smoothing</b> — campur rata-rata kategori dengan rata-rata global; kategori jarang ditarik ke rata-rata global.</li>
-                    <li contenteditable="true"><b>K-Fold / Out-of-Fold (OOF)</b> — hitung mean target hanya dari fold lain, bukan dari fold saat ini.</li>
-                    <li contenteditable="true"><b>Alternatif ringan</b> — frequency encoding, atau ordered target encoding ala CatBoost.</li>
-                </ul>
-                <div class="callout-sota reveal r3" style="margin-top:48px;">
+                <div class="split a reveal r2">
+                    <ul class="body-list" style="align-self:center;">
+                        <li contenteditable="true"><b>Smoothing</b> — campur rata-rata kategori dengan rata-rata global; kategori jarang ditarik ke rata-rata global.</li>
+                        <li contenteditable="true"><b>K-Fold / Out-of-Fold (OOF)</b> — hitung mean target hanya dari fold lain, bukan dari fold saat ini.</li>
+                        <li contenteditable="true"><b>Alternatif ringan</b> — frequency encoding, atau ordered target encoding ala CatBoost.</li>
+                    </ul>
+                    <div style="align-self:center;">
+                        <p class="eyebrow" style="margin-bottom:22px;">Hitung mean dari fold lain</p>
+                        <div class="cv-matrix">
+                            <div class="fold-row"><span class="fold-label">ENCODE F1</span><div class="cells"><div class="cell"></div><div class="cell valid"></div><div class="cell valid"></div><div class="cell valid"></div></div></div>
+                            <div class="fold-row"><span class="fold-label">ENCODE F2</span><div class="cells"><div class="cell valid"></div><div class="cell"></div><div class="cell valid"></div><div class="cell valid"></div></div></div>
+                            <div class="fold-row"><span class="fold-label">ENCODE F3</span><div class="cells"><div class="cell valid"></div><div class="cell valid"></div><div class="cell"></div><div class="cell valid"></div></div></div>
+                            <div class="fold-row"><span class="fold-label">ENCODE F4</span><div class="cells"><div class="cell valid"></div><div class="cell valid"></div><div class="cell valid"></div><div class="cell"></div></div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="callout-sota reveal r3" style="margin-top:20px;">
                     <span class="tag">★ SOTA</span>
                     <span class="txt" contenteditable="true">OOF target encoding adalah standar de-facto di kompetisi tabular level atas.</span>
                 </div>
             </div>
         </section>
 
-        <!-- Slide 12: Scaling -->
-        <section class="slide">
+        <!-- Slide 12: Scaling — versus, three scalers each with an axis motif -->
+        <section class="slide s-fe">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-corner reveal r1">
+                    <span class="tag">TRANSFORMASI · 01</span>
                     <h2 contenteditable="true">Scaling — Menyamakan Skala</h2>
-                    <span class="lab-tag">TRANSFORMASI · 01</span>
                 </div>
-                <div class="compare-grid reveal r2" style="height:auto;">
-                    <div class="compare-col">
-                        <span class="tag">STANDARD</span>
+                <div class="duel three reveal r2" style="height:auto; margin-top:10px;">
+                    <div class="pane">
+                        <span class="p-tag">STANDARD</span>
                         <h3 contenteditable="true">Mean 0, Std 1</h3>
+                        <div style="display:flex; align-items:flex-end; gap:8px; height:90px; border-bottom:1.5px solid var(--accent);"><i style="flex:1;height:30%;background:var(--accent-faint)"></i><i style="flex:1;height:65%;background:var(--accent-faint)"></i><i style="flex:1;height:100%;background:var(--accent)"></i><i style="flex:1;height:65%;background:var(--accent-faint)"></i><i style="flex:1;height:30%;background:var(--accent-faint)"></i></div>
                         <p contenteditable="true">Default aman untuk model linear/NN. Asumsi distribusi mendekati normal.</p>
                     </div>
-                    <div class="compare-col">
-                        <span class="tag">MINMAX</span>
+                    <div class="pane">
+                        <span class="p-tag">MINMAX</span>
                         <h3 contenteditable="true">Rentang [0, 1]</h3>
+                        <div style="display:flex; align-items:flex-end; gap:8px; height:90px; border-bottom:1.5px solid var(--accent);"><i style="flex:1;height:20%;background:var(--accent)"></i><i style="flex:1;height:45%;background:var(--accent)"></i><i style="flex:1;height:70%;background:var(--accent)"></i><i style="flex:1;height:100%;background:var(--accent)"></i></div>
                         <p contenteditable="true">Cocok saat butuh batas ketat (mis. NN dengan sigmoid). Sensitif outlier.</p>
                     </div>
-                    <div class="compare-col">
-                        <span class="tag">ROBUST</span>
+                    <div class="pane">
+                        <span class="p-tag">ROBUST</span>
                         <h3 contenteditable="true">Median &amp; IQR</h3>
+                        <div style="display:flex; align-items:flex-end; gap:8px; height:90px; border-bottom:1.5px solid var(--accent);"><i style="flex:1;height:45%;background:var(--accent-faint)"></i><i style="flex:1;height:80%;background:var(--accent)"></i><i style="flex:1;height:80%;background:var(--accent)"></i><i style="flex:1;height:45%;background:var(--accent-faint)"></i><i style="flex:1;height:18%;background:var(--accent-faint);border:1.5px solid var(--accent);"></i></div>
                         <p contenteditable="true">Tahan outlier — pakai median &amp; rentang antar-kuartil, bukan mean/std.</p>
                     </div>
                 </div>
-                <p class="lede dim reveal r3" style="margin-top:56px;" contenteditable="true">Model berbasis tree (RF, XGBoost, LightGBM) tidak butuh scaling sama sekali — split berdasar threshold, bukan jarak.</p>
+                <p class="lede dim reveal r3" style="margin-top:44px;" contenteditable="true">Model berbasis tree (RF, XGBoost, LightGBM) tidak butuh scaling sama sekali — split berdasar threshold, bukan jarak.</p>
             </div>
         </section>
 
-        <!-- Slide 13: Transformasi distribusi -->
-        <section class="slide">
+        <!-- Slide 13: Skew transform — diagram-hero, big before/after distributions -->
+        <section class="slide s-fe">
             <div class="frame">
-                <div class="topbar reveal r1">
-                    <h2 contenteditable="true">Menjinakkan Distribusi yang Skew</h2>
-                    <span class="lab-tag">TRANSFORMASI · 02</span>
+                <div class="hdr-bar reveal r1">
+                    <div class="bar"></div>
+                    <div class="txt"><span class="eyebrow">Transformasi · 02</span><h2 contenteditable="true">Menjinakkan Distribusi yang Skew</h2></div>
                 </div>
-                <div class="content-split reveal r2">
-                    <div class="col" style="flex:1.15;">
-                        <ul class="body-list">
-                            <li contenteditable="true"><b>Log transform</b> — kompres nilai ekstrem (harga, pendapatan); butuh nilai positif.</li>
-                            <li contenteditable="true"><b>Box-Cox</b> — mencari transformasi optimal secara otomatis; hanya untuk nilai positif.</li>
-                            <li contenteditable="true"><b>Yeo-Johnson</b> — seperti Box-Cox, tapi menerima nilai negatif dan nol.</li>
-                            <li contenteditable="true"><b>QuantileTransformer</b> — memaksa distribusi mendekati normal/uniform; kuat tapi non-linear.</li>
-                        </ul>
-                    </div>
-                    <div class="col" style="flex:1;">
-                        <p class="kicker panel-label">Sebelum → Sesudah (Log)</p>
-                        <div style="display:flex; gap:36px;">
+                <div class="split b reveal r2" style="align-items:center;">
+                    <ul class="body-list tight" style="align-self:center;">
+                        <li contenteditable="true"><b>Log transform</b> — kompres nilai ekstrem (harga, pendapatan); butuh nilai positif.</li>
+                        <li contenteditable="true"><b>Box-Cox</b> — mencari transformasi optimal secara otomatis; hanya untuk nilai positif.</li>
+                        <li contenteditable="true"><b>Yeo-Johnson</b> — seperti Box-Cox, tapi menerima nilai negatif dan nol.</li>
+                        <li contenteditable="true"><b>QuantileTransformer</b> — memaksa distribusi mendekati normal/uniform; kuat tapi non-linear.</li>
+                    </ul>
+                    <div style="align-self:center;">
+                        <div style="display:flex; gap:48px; align-items:flex-end;">
                             <div style="flex:1;">
-                                <div class="pixel-stack" style="height:170px; gap:14px;">
+                                <div class="pixel-stack" style="height:240px; gap:14px;">
                                     <div class="stack"><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div></div>
                                     <div class="stack"><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell"></div></div>
                                     <div class="stack"><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div></div>
@@ -624,8 +927,9 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
                                 </div>
                                 <p style="text-align:center; font-family:var(--font-mono); font-size:15px; color:var(--ink); opacity:0.7; margin-top:14px;">Sebelum (skewed)</p>
                             </div>
+                            <span style="font-family:var(--font-mono); font-size:34px; color:var(--accent); padding-bottom:40px;">→</span>
                             <div style="flex:1;">
-                                <div class="pixel-stack" style="height:170px; gap:14px;">
+                                <div class="pixel-stack" style="height:240px; gap:14px;">
                                     <div class="stack"><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div></div>
                                     <div class="stack"><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div></div>
                                     <div class="stack"><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell"></div></div>
@@ -643,36 +947,45 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
             </div>
         </section>
 
-        <!-- Slide 14: Feature creation -->
-        <section class="slide">
+        <!-- Slide 14: Feature creation — combinatorial motif + SOTA -->
+        <section class="slide s-fe">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-stack reveal r1">
+                    <span class="eyebrow">Transformasi · 03 — ★ SOTA</span>
                     <h2 contenteditable="true">Feature Creation — Tempat Menang Kompetisi</h2>
-                    <span class="lab-tag">TRANSFORMASI · 03 — ★ SOTA</span>
+                    <div class="rule"></div>
                 </div>
-                <ul class="body-list reveal r2" style="max-width:1650px;">
-                    <li contenteditable="true"><b>Agregasi groupby</b> — rata-rata tagihan per wilayah, jumlah transaksi per pelanggan.</li>
-                    <li contenteditable="true"><b>Interaksi</b> — rasio dua fitur (tagihan ÷ durasi langganan), selisih tanggal.</li>
-                    <li contenteditable="true"><b>Binning</b> — ubah numerik jadi kategori (kelompok usia, kelompok tagihan).</li>
-                    <li contenteditable="true"><b>Fitur datetime</b> — hari-dalam-minggu, akhir bulan, "hari sejak transaksi terakhir".</li>
-                </ul>
-                <div class="callout-sota reveal r3" style="margin-top:44px;">
+                <div class="split a reveal r2">
+                    <ul class="body-list tight" style="align-self:center;">
+                        <li contenteditable="true"><b>Agregasi groupby</b> — rata-rata tagihan per wilayah, jumlah transaksi per pelanggan.</li>
+                        <li contenteditable="true"><b>Interaksi</b> — rasio dua fitur (tagihan ÷ durasi langganan), selisih tanggal.</li>
+                        <li contenteditable="true"><b>Binning</b> — ubah numerik jadi kategori (kelompok usia, kelompok tagihan).</li>
+                        <li contenteditable="true"><b>Fitur datetime</b> — hari-dalam-minggu, akhir bulan, "hari sejak transaksi terakhir".</li>
+                    </ul>
+                    <div style="align-self:center;" aria-hidden="true">
+                        <p class="eyebrow" style="margin-bottom:26px;">Dua fitur → satu fitur baru</p>
+                        <div style="display:flex; flex-direction:column; gap:18px; font-family:var(--font-mono); font-size:21px; color:var(--ink);">
+                            <div style="display:flex; align-items:center; gap:16px;"><span style="border:1.5px solid var(--accent); padding:10px 16px; color:var(--accent);">tagihan</span><span style="color:var(--accent);">÷</span><span style="border:1.5px solid var(--accent); padding:10px 16px; color:var(--accent);">durasi</span></div>
+                            <div style="display:flex; align-items:center; gap:16px; padding-left:40px;"><span style="color:var(--accent); font-size:26px;">↳</span><span style="background:var(--accent); color:var(--paper); padding:12px 20px;">avg_spend_per_month</span></div>
+                            <div style="display:flex; align-items:center; gap:16px; margin-top:8px;"><span style="border:1.5px solid var(--accent); padding:10px 16px; color:var(--accent);">tgl_daftar</span><span style="color:var(--accent);">−</span><span style="border:1.5px solid var(--accent); padding:10px 16px; color:var(--accent);">tgl_transaksi</span></div>
+                            <div style="display:flex; align-items:center; gap:16px; padding-left:40px;"><span style="color:var(--accent); font-size:26px;">↳</span><span style="background:var(--accent); color:var(--paper); padding:12px 20px;">recency_days</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="callout-sota reveal r3" style="margin-top:20px;">
                     <span class="tag">★ SOTA</span>
                     <span class="txt" contenteditable="true">Kompetisi top-tier sering dimenangkan bukan oleh model baru, tapi oleh 5–10 fitur turunan yang tepat.</span>
                 </div>
             </div>
         </section>
 
-        <!-- Slide 15: Code — ColumnTransformer + Pipeline -->
-        <section class="slide">
-            <div class="frame">
-                <div class="topbar reveal r1">
-                    <h2 contenteditable="true">Merangkai Semua dengan Pipeline</h2>
-                    <span class="lab-tag">KODE · SKLEARN</span>
-                </div>
-                <div class="reveal r2">
-                    <p class="code-file-tag">feature_pipeline.py</p>
-                    <div class="code-panel">
+        <!-- Slide 15: Code pipeline — editor-window hero -->
+        <section class="slide s-fe">
+            <div class="frame" style="display:flex; flex-direction:column; justify-content:center;">
+                <p class="eyebrow reveal r1" style="margin-bottom:26px;">Kode · Sklearn — Merangkai Semua dengan Pipeline</p>
+                <div class="editor reveal r2">
+                    <div class="bar"><span class="dot fill"></span><span class="dot"></span><span class="dot"></span><span class="fname">feature_pipeline.py</span></div>
+                    <div class="body">
 <span class="ln"><span class="kw">from</span> sklearn.compose <span class="kw">import</span> ColumnTransformer</span>
 <span class="ln"><span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> Pipeline</span>
 <span class="ln"><span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> StandardScaler, OneHotEncoder</span>
@@ -692,28 +1005,16 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
             </div>
         </section>
 
-        <!-- Slide 16: Ringkasan FE -->
-        <section class="slide">
-            <div class="frame">
-                <div class="topbar reveal r1">
-                    <h2 contenteditable="true">Ringkasan — Feature Engineering</h2>
-                    <span class="lab-tag">RECAP</span>
-                </div>
-                <div class="compare-grid reveal r2">
-                    <div class="compare-col">
-                        <span class="tag">TIP 01</span>
-                        <h3 contenteditable="true">Encode sesuai kardinalitas</h3>
-                        <p contenteditable="true">Rendah → One-Hot. Tinggi → Target/Frequency Encoding dengan OOF.</p>
-                    </div>
-                    <div class="compare-col">
-                        <span class="tag">TIP 02</span>
-                        <h3 contenteditable="true">Tree tak butuh scaling</h3>
-                        <p contenteditable="true">Hemat waktu — fokuskan scaling hanya untuk model linear/NN/jarak.</p>
-                    </div>
-                    <div class="compare-col">
-                        <span class="tag">TIP 03</span>
-                        <h3 contenteditable="true">Fitur &gt; Model</h3>
-                        <p contenteditable="true">Alokasikan lebih banyak waktu kompetisi ke feature creation daripada tuning.</p>
+        <!-- Slide 16: Recap FE — receipt / ticket in vermilion -->
+        <section class="slide s-fe">
+            <div class="frame" style="display:flex; flex-direction:column; justify-content:center;">
+                <p class="eyebrow reveal r1" style="margin-bottom:30px;">Ringkasan — Feature Engineering</p>
+                <div class="receipt reveal r2">
+                    <div class="r-head"><span class="t" contenteditable="true">Feature Engineering</span><span class="n">RECAP · 01 / 05</span></div>
+                    <div class="r-body">
+                        <div class="r-item"><span class="num">TIP 01</span><h3 contenteditable="true">Encode sesuai kardinalitas</h3><p contenteditable="true">Rendah → One-Hot. Tinggi → Target/Frequency Encoding dengan OOF.</p></div>
+                        <div class="r-item"><span class="num">TIP 02</span><h3 contenteditable="true">Tree tak butuh scaling</h3><p contenteditable="true">Hemat waktu — fokuskan scaling hanya untuk model linear/NN/jarak.</p></div>
+                        <div class="r-item"><span class="num">TIP 03</span><h3 contenteditable="true">Fitur &gt; Model</h3><p contenteditable="true">Alokasikan lebih banyak waktu kompetisi ke feature creation daripada tuning.</p></div>
                     </div>
                 </div>
             </div>
@@ -722,58 +1023,66 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
         <!-- ============ 02 · ENSEMBLE LEARNING ============ -->
 
         <!-- Slide 17: Chapter divider 02 -->
-        <section class="slide slide--chapter">
-            <div class="pixel-glitch right"><div class="pg" style="width:100%"></div><div class="pg" style="width:60%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:80%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:44%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:56%"></div></div>
-            <div class="frame frame--loose" style="align-items:flex-start; text-align:left;">
+        <section class="slide s-ens slide--chapter">
+            <div class="ch-index" aria-hidden="true"><span class="ch-ghost">02</span></div>
+            <div class="frame frame--loose" style="align-items:flex-start; text-align:left; right:520px;">
+                <div class="ch-progress reveal r1"><span class="dot"></span><span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
                 <h2 class="ch-num reveal r1" contenteditable="true">02</h2>
                 <h2 class="ch-title reveal r2" contenteditable="true">Ensemble Learning</h2>
                 <p class="ch-sub reveal r3" contenteditable="true">Random Forest, XGBoost, dan kenapa banyak model lemah mengalahkan satu model kuat.</p>
             </div>
         </section>
 
-        <!-- Slide 18: Kenapa ensemble menang -->
-        <section class="slide slide--statement">
-            <div class="frame frame--loose" style="align-items:flex-start; text-align:left;">
-                <p class="kicker reveal r1">02 — Ensemble Learning</p>
+        <!-- Slide 18: Statement — poster, centre anchor, converging boxes motif -->
+        <section class="slide s-ens">
+            <div class="poster ctr">
+                <div class="glyph" style="right:120px; bottom:150px; display:flex; gap:18px; align-items:flex-end;" aria-hidden="true">
+                    <span style="width:26px;height:120px;background:var(--accent-faint);display:block;"></span>
+                    <span style="width:26px;height:120px;background:var(--accent-faint);display:block;"></span>
+                    <span style="width:26px;height:120px;background:var(--accent-faint);display:block;"></span>
+                    <span style="width:26px;height:120px;background:var(--accent-faint);display:block;"></span>
+                </div>
+                <p class="eyebrow p-kicker reveal r1">02 — Ensemble Learning</p>
                 <p class="stmt reveal r2" contenteditable="true">Satu model menebak. Banyak model bersepakat.</p>
                 <p class="stmt-sub reveal r3" contenteditable="true">Ensemble menurunkan variance (bagging) atau bias (boosting) dengan menggabungkan banyak model lemah — "wisdom of crowds" diterapkan ke matematika.</p>
             </div>
         </section>
 
-        <!-- Slide 19: Taksonomi -->
-        <section class="slide">
+        <!-- Slide 19: Taxonomy — diagram-hero, three genuinely different diagrams -->
+        <section class="slide s-ens">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-stack reveal r1">
+                    <span class="eyebrow">Taksonomi</span>
                     <h2 contenteditable="true">Bagging, Boosting, Stacking</h2>
-                    <span class="lab-tag">TAKSONOMI</span>
+                    <div class="rule"></div>
                 </div>
-                <div class="compare-grid reveal r2">
-                    <div class="compare-col">
-                        <span class="tag">BAGGING</span>
-                        <h3 contenteditable="true">Paralel, Independen</h3>
-                        <div class="mini-diagram" aria-hidden="true">
-                            <div class="md-row"><span class="md-box"></span><span class="md-box"></span><span class="md-box"></span></div>
-                            <span class="md-arrow">↓ voting / rata-rata</span>
-                            <div class="md-row"><span class="md-box wide"></span></div>
+                <div class="duel three reveal r2" style="height:auto; margin-top:20px;">
+                    <div class="pane" style="gap:0;">
+                        <span class="p-tag">BAGGING</span>
+                        <h3 style="margin:6px 0 4px;" contenteditable="true">Paralel, Independen</h3>
+                        <div style="height:230px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;" aria-hidden="true">
+                            <div style="display:flex; gap:14px;"><span style="width:50px;height:56px;border:1.5px solid var(--accent);background:var(--accent-faint);"></span><span style="width:50px;height:56px;border:1.5px solid var(--accent);background:var(--accent-faint);"></span><span style="width:50px;height:56px;border:1.5px solid var(--accent);background:var(--accent-faint);"></span></div>
+                            <span style="font-family:var(--font-mono);font-size:14px;color:var(--accent);">↓ voting / rata-rata</span>
+                            <span style="width:196px;height:44px;background:var(--accent);"></span>
                         </div>
                         <p contenteditable="true">Banyak model dilatih paralel di subset data acak (bootstrap), lalu di-rata-rata / voting. Contoh: Random Forest.</p>
                     </div>
-                    <div class="compare-col">
-                        <span class="tag">BOOSTING</span>
-                        <h3 contenteditable="true">Sekuensial, Korektif</h3>
-                        <div class="mini-diagram" aria-hidden="true">
-                            <div class="md-row seq"><span class="md-box" style="height:30px"></span><span class="md-arrow-inline">→</span><span class="md-box" style="height:19px"></span><span class="md-arrow-inline">→</span><span class="md-box" style="height:9px"></span></div>
-                            <span class="md-arrow">error mengecil tiap round</span>
+                    <div class="pane" style="gap:0;">
+                        <span class="p-tag">BOOSTING</span>
+                        <h3 style="margin:6px 0 4px;" contenteditable="true">Sekuensial, Korektif</h3>
+                        <div style="height:230px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px;" aria-hidden="true">
+                            <div style="display:flex; gap:12px; align-items:center;"><span style="width:44px;height:80px;background:var(--accent);"></span><span style="font-family:var(--font-mono);color:var(--accent);">→</span><span style="width:44px;height:52px;background:var(--accent);opacity:0.7;"></span><span style="font-family:var(--font-mono);color:var(--accent);">→</span><span style="width:44px;height:28px;background:var(--accent);opacity:0.45;"></span></div>
+                            <span style="font-family:var(--font-mono);font-size:14px;color:var(--accent);">error mengecil tiap round</span>
                         </div>
                         <p contenteditable="true">Model baru fokus memperbaiki kesalahan model sebelumnya. Contoh: XGBoost, LightGBM, CatBoost.</p>
                     </div>
-                    <div class="compare-col">
-                        <span class="tag">STACKING</span>
-                        <h3 contenteditable="true">Meta-model</h3>
-                        <div class="mini-diagram" aria-hidden="true">
-                            <div class="md-row"><span class="md-box"></span><span class="md-box"></span><span class="md-box"></span></div>
-                            <span class="md-arrow">↓ meta-model belajar</span>
-                            <div class="md-row"><span class="md-box wide outline"></span></div>
+                    <div class="pane" style="gap:0;">
+                        <span class="p-tag">STACKING</span>
+                        <h3 style="margin:6px 0 4px;" contenteditable="true">Meta-model</h3>
+                        <div style="height:230px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;" aria-hidden="true">
+                            <div style="display:flex; gap:14px;"><span style="width:50px;height:48px;background:var(--accent);"></span><span style="width:50px;height:48px;background:var(--accent);"></span><span style="width:50px;height:48px;background:var(--accent);"></span></div>
+                            <span style="font-family:var(--font-mono);font-size:14px;color:var(--accent);">↓ meta-model belajar</span>
+                            <span style="width:196px;height:48px;border:1.5px solid var(--accent);background:var(--paper);"></span>
                         </div>
                         <p contenteditable="true">Prediksi beberapa model jadi input model lapis-dua yang belajar cara menggabungkannya.</p>
                     </div>
@@ -781,64 +1090,104 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
             </div>
         </section>
 
-        <!-- Slide 20: Decision Tree building block -->
-        <section class="slide">
+        <!-- Slide 20: Decision Tree — annotated single object (SVG tree) -->
+        <section class="slide s-ens">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-corner reveal r1">
+                    <span class="tag">ENSEMBLE · 01</span>
                     <h2 contenteditable="true">Decision Tree — Building Block</h2>
-                    <span class="lab-tag">ENSEMBLE · 01</span>
                 </div>
-                <ul class="body-list reveal r2" style="max-width:1600px;">
-                    <li contenteditable="true">Membelah data berulang berdasar fitur &amp; threshold yang paling memisahkan target.</li>
-                    <li contenteditable="true">Mudah diinterpretasi — tapi sendirian gampang overfit, menghafal noise di data training.</li>
-                    <li contenteditable="true">Justru "kelemahan" inilah yang membuatnya bahan baku ideal untuk ensemble.</li>
-                </ul>
+                <div class="split a reveal r2">
+                    <ul class="body-list" style="align-self:center;">
+                        <li contenteditable="true">Membelah data berulang berdasar fitur &amp; threshold yang paling memisahkan target.</li>
+                        <li contenteditable="true">Mudah diinterpretasi — tapi sendirian gampang overfit, menghafal noise di data training.</li>
+                        <li contenteditable="true">Justru "kelemahan" inilah yang membuatnya bahan baku ideal untuk ensemble.</li>
+                    </ul>
+                    <div style="align-self:center; color:var(--accent);" aria-hidden="true">
+                        <svg viewBox="0 0 480 340" style="width:100%; max-width:520px; height:auto; overflow:visible;">
+                            <line x1="240" y1="60" x2="120" y2="140" stroke="currentColor" stroke-width="2"/>
+                            <line x1="240" y1="60" x2="360" y2="140" stroke="currentColor" stroke-width="2"/>
+                            <line x1="120" y1="180" x2="60" y2="250" stroke="currentColor" stroke-width="2"/>
+                            <line x1="120" y1="180" x2="180" y2="250" stroke="currentColor" stroke-width="2"/>
+                            <line x1="360" y1="180" x2="300" y2="250" stroke="currentColor" stroke-width="2"/>
+                            <line x1="360" y1="180" x2="420" y2="250" stroke="currentColor" stroke-width="2"/>
+                            <rect x="176" y="24" width="128" height="40" fill="currentColor"/>
+                            <text x="240" y="49" text-anchor="middle" fill="var(--paper)" font-family="DM Mono, monospace" font-size="16">tenure &lt; 12</text>
+                            <rect x="62" y="140" width="116" height="40" fill="var(--paper)" stroke="currentColor" stroke-width="1.5"/>
+                            <text x="120" y="165" text-anchor="middle" fill="currentColor" font-family="DM Mono, monospace" font-size="15">kontrak?</text>
+                            <rect x="302" y="140" width="116" height="40" fill="var(--paper)" stroke="currentColor" stroke-width="1.5"/>
+                            <text x="360" y="165" text-anchor="middle" fill="currentColor" font-family="DM Mono, monospace" font-size="15">tagihan?</text>
+                            <rect x="14" y="250" width="92" height="38" fill="var(--accent-faint)" stroke="currentColor" stroke-width="1.5"/>
+                            <text x="60" y="274" text-anchor="middle" fill="currentColor" font-family="DM Mono, monospace" font-size="14">churn</text>
+                            <rect x="134" y="250" width="92" height="38" fill="var(--accent-faint)" stroke="currentColor" stroke-width="1.5"/>
+                            <text x="180" y="274" text-anchor="middle" fill="currentColor" font-family="DM Mono, monospace" font-size="14">bertahan</text>
+                            <rect x="254" y="250" width="92" height="38" fill="var(--accent-faint)" stroke="currentColor" stroke-width="1.5"/>
+                            <text x="300" y="274" text-anchor="middle" fill="currentColor" font-family="DM Mono, monospace" font-size="14">bertahan</text>
+                            <rect x="374" y="250" width="92" height="38" fill="var(--accent-faint)" stroke="currentColor" stroke-width="1.5"/>
+                            <text x="420" y="274" text-anchor="middle" fill="currentColor" font-family="DM Mono, monospace" font-size="14">churn</text>
+                        </svg>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- Slide 21: Random Forest -->
-        <section class="slide">
+        <!-- Slide 21: Random Forest — data-embodied forest -->
+        <section class="slide s-ens">
             <div class="frame">
-                <div class="topbar reveal r1">
-                    <h2 contenteditable="true">Random Forest — Bagging + Fitur Acak</h2>
-                    <span class="lab-tag">ENSEMBLE · 02</span>
+                <div class="hdr-bar reveal r1">
+                    <div class="bar"></div>
+                    <div class="txt"><span class="eyebrow">Ensemble · 02</span><h2 contenteditable="true">Random Forest — Bagging + Fitur Acak</h2></div>
                 </div>
-                <ul class="body-list reveal r2" style="max-width:1650px;">
-                    <li contenteditable="true">Setiap tree dilatih di sampel <b>bootstrap</b> (acak dengan pengembalian) dari data.</li>
-                    <li contenteditable="true">Setiap split hanya mempertimbangkan subset fitur acak — menurunkan korelasi antar-tree.</li>
-                    <li contenteditable="true">Prediksi akhir: voting (klasifikasi) atau rata-rata (regresi) dari semua tree.</li>
-                    <li contenteditable="true"><b>Out-of-Bag (OOB) error</b> — ~1/3 data yang tak terpakai per tree jadi validasi gratis.</li>
-                </ul>
+                <div class="split b reveal r2">
+                    <ul class="body-list tight" style="align-self:center;">
+                        <li contenteditable="true">Setiap tree dilatih di sampel <b>bootstrap</b> (acak dengan pengembalian) dari data.</li>
+                        <li contenteditable="true">Setiap split hanya mempertimbangkan subset fitur acak — menurunkan korelasi antar-tree.</li>
+                        <li contenteditable="true">Prediksi akhir: voting (klasifikasi) atau rata-rata (regresi) dari semua tree.</li>
+                        <li contenteditable="true"><b>Out-of-Bag (OOB) error</b> — ~1/3 data yang tak terpakai per tree jadi validasi gratis.</li>
+                    </ul>
+                    <div style="align-self:center;" aria-hidden="true">
+                        <p class="eyebrow" style="margin-bottom:26px;">Banyak tree → satu suara</p>
+                        <div class="forest" style="max-width:440px;">
+                            <span class="glyph-tree"></span><span class="glyph-tree"></span><span class="glyph-tree"></span><span class="glyph-tree"></span><span class="glyph-tree"></span><span class="glyph-tree"></span><span class="glyph-tree"></span><span class="glyph-tree"></span>
+                            <span class="glyph-tree"></span><span class="glyph-tree"></span><span class="glyph-tree"></span><span class="glyph-tree"></span><span class="glyph-tree"></span><span class="glyph-tree"></span><span class="glyph-tree"></span><span class="glyph-tree"></span>
+                        </div>
+                        <div style="margin-top:30px; display:flex; align-items:center; gap:16px; font-family:var(--font-mono); font-size:16px; color:var(--ink);">
+                            <span style="color:var(--accent);">↳ voting</span>
+                            <span style="background:var(--accent); color:var(--paper); padding:10px 20px;">prediksi akhir</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- Slide 22: RF hyperparameters -->
-        <section class="slide">
+        <!-- Slide 22: RF hyperparameters — spec-sheet -->
+        <section class="slide s-ens">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-stack reveal r1">
+                    <span class="eyebrow">Ensemble · 03</span>
                     <h2 contenteditable="true">Hyperparameter Random Forest yang Penting</h2>
-                    <span class="lab-tag">ENSEMBLE · 03</span>
+                    <div class="rule"></div>
                 </div>
-                <div class="ledger reveal r2">
+                <div class="spec reveal r2">
                     <div class="row head"><span>PARAMETER</span><span>EFEK</span><span>TIPS</span></div>
                     <div class="row"><span class="c1" contenteditable="true">n_estimators</span><span class="c2" contenteditable="true">Jumlah tree</span><span class="c3" contenteditable="true">300–1000 wajar; makin banyak makin stabil, makin lambat</span></div>
                     <div class="row"><span class="c1" contenteditable="true">max_depth</span><span class="c2" contenteditable="true">Kedalaman tiap tree</span><span class="c3" contenteditable="true">Terlalu dalam = overfit; None = tumbuh sampai murni</span></div>
                     <div class="row"><span class="c1" contenteditable="true">max_features</span><span class="c2" contenteditable="true">Fitur per split</span><span class="c3" contenteditable="true">sqrt(n) klasifikasi, n/3 regresi — kunci diversitas tree</span></div>
                     <div class="row"><span class="c1" contenteditable="true">min_samples_leaf</span><span class="c2" contenteditable="true">Ukuran minimum daun</span><span class="c3" contenteditable="true">Naikkan untuk meredam noise pada data kecil</span></div>
                 </div>
-                <p class="lede dim reveal r3" style="margin-top:44px;" contenteditable="true">RF jarang overfit walau n_estimators besar — beda karakter dengan boosting.</p>
+                <p class="lede dim reveal r3" style="margin-top:38px;" contenteditable="true">RF jarang overfit walau n_estimators besar — beda karakter dengan boosting.</p>
             </div>
         </section>
 
-        <!-- Slide 23: Code RF -->
-        <section class="slide">
+        <!-- Slide 23: Code RF — split: code panel + feature-importance chart -->
+        <section class="slide s-ens">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-corner reveal r1">
+                    <span class="tag">KODE · SKLEARN</span>
                     <h2 contenteditable="true">RandomForestClassifier di Praktik</h2>
-                    <span class="lab-tag">KODE · SKLEARN</span>
                 </div>
-                <div class="content-split reveal r2">
-                    <div class="col" style="flex:1.25;">
+                <div class="split a reveal r2" style="gap:56px;">
+                    <div>
                         <p class="code-file-tag">random_forest.py</p>
                         <div class="code-panel">
 <span class="ln"><span class="kw">from</span> sklearn.ensemble <span class="kw">import</span> RandomForestClassifier</span>
@@ -856,8 +1205,8 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
 <span class="ln">importances = rf.feature_importances_  <span class="cmt"># ranking fitur</span></span>
                         </div>
                     </div>
-                    <div class="col" style="flex:1;">
-                        <p class="kicker panel-label">Ranking Fitur</p>
+                    <div style="align-self:center;">
+                        <p class="eyebrow" style="margin-bottom:26px;">Ranking Fitur</p>
                         <div class="hbar-chart">
                             <div class="row"><span class="name" contenteditable="true">tenure</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="val">0.32</span></div>
                             <div class="row"><span class="name" contenteditable="true">monthly_charge</span><div class="track"><div class="fill" style="width:75%"></div></div><span class="val">0.24</span></div>
@@ -870,39 +1219,58 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
             </div>
         </section>
 
-        <!-- Slide 24: Boosting intuisi -->
-        <section class="slide slide--statement">
-            <div class="frame frame--loose" style="align-items:flex-start; text-align:left;">
-                <p class="kicker reveal r1">Boosting</p>
+        <!-- Slide 24: Statement Boosting — poster + descending stairs motif -->
+        <section class="slide s-ens">
+            <div class="poster tl">
+                <div class="glyph" style="right:150px; bottom:170px; display:flex; align-items:flex-end; gap:16px;" aria-hidden="true">
+                    <span style="width:40px;height:180px;background:var(--accent-faint);display:block;"></span>
+                    <span style="width:40px;height:130px;background:var(--accent-faint);display:block;"></span>
+                    <span style="width:40px;height:88px;background:var(--accent-faint);display:block;"></span>
+                    <span style="width:40px;height:52px;background:var(--accent-faint);display:block;"></span>
+                    <span style="width:40px;height:26px;background:var(--accent-faint);display:block;"></span>
+                </div>
+                <p class="eyebrow p-kicker reveal r1">Boosting</p>
                 <p class="stmt reveal r2" contenteditable="true">Belajar dari kesalahan, satu langkah kecil setiap kali.</p>
                 <p class="stmt-sub reveal r3" contenteditable="true">Tiap tree baru dilatih untuk memprediksi residual/error dari gabungan tree sebelumnya — model tumbuh sekuensial, bukan paralel.</p>
             </div>
         </section>
 
-        <!-- Slide 25: XGBoost apa yang spesial -->
-        <section class="slide">
+        <!-- Slide 25: XGBoost special — four traits as bordered badges -->
+        <section class="slide s-ens">
             <div class="frame">
-                <div class="topbar reveal r1">
-                    <h2 contenteditable="true">XGBoost — Apa yang Membuatnya Spesial</h2>
-                    <span class="lab-tag">ENSEMBLE · 04 — ★</span>
+                <div class="hdr-bar reveal r1">
+                    <div class="bar"></div>
+                    <div class="txt"><span class="eyebrow">Ensemble · 04 — ★</span><h2 contenteditable="true">XGBoost — Apa yang Membuatnya Spesial</h2></div>
                 </div>
-                <ul class="body-list reveal r2" style="max-width:1650px;">
-                    <li contenteditable="true"><b>Regularisasi bawaan</b> (L1/L2) langsung di objective function — menekan overfit lebih baik dari GBM klasik.</li>
-                    <li contenteditable="true"><b>Sparsity-aware split</b> — menangani missing value &amp; data sparse secara native.</li>
-                    <li contenteditable="true"><b>Weighted quantile sketch</b> — mencari split optimal secara efisien di data besar.</li>
-                    <li contenteditable="true"><b>Paralel &amp; cepat</b> — kunci penting saat iterasi eksperimen kompetisi terbatas waktu.</li>
-                </ul>
+                <div class="reveal r2" style="display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-top:8px;">
+                    <div style="border-top:3px solid var(--accent); padding:24px 30px 26px; background:var(--accent-faint);">
+                        <span style="font-family:var(--font-mono); font-size:16px; color:var(--accent);">01</span>
+                        <p style="font-family:var(--font-body); font-size:25px; line-height:1.42; color:var(--ink); margin-top:14px;" contenteditable="true"><b>Regularisasi bawaan</b> (L1/L2) langsung di objective function — menekan overfit lebih baik dari GBM klasik.</p>
+                    </div>
+                    <div style="border-top:3px solid var(--accent); padding:24px 30px 26px; background:var(--accent-faint);">
+                        <span style="font-family:var(--font-mono); font-size:16px; color:var(--accent);">02</span>
+                        <p style="font-family:var(--font-body); font-size:25px; line-height:1.42; color:var(--ink); margin-top:14px;" contenteditable="true"><b>Sparsity-aware split</b> — menangani missing value &amp; data sparse secara native.</p>
+                    </div>
+                    <div style="border-top:3px solid var(--accent); padding:24px 30px 26px; background:var(--accent-faint);">
+                        <span style="font-family:var(--font-mono); font-size:16px; color:var(--accent);">03</span>
+                        <p style="font-family:var(--font-body); font-size:25px; line-height:1.42; color:var(--ink); margin-top:14px;" contenteditable="true"><b>Weighted quantile sketch</b> — mencari split optimal secara efisien di data besar.</p>
+                    </div>
+                    <div style="border-top:3px solid var(--accent); padding:24px 30px 26px; background:var(--accent-faint);">
+                        <span style="font-family:var(--font-mono); font-size:16px; color:var(--accent);">04</span>
+                        <p style="font-family:var(--font-body); font-size:25px; line-height:1.42; color:var(--ink); margin-top:14px;" contenteditable="true"><b>Paralel &amp; cepat</b> — kunci penting saat iterasi eksperimen kompetisi terbatas waktu.</p>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- Slide 26: Hyperparameter XGBoost -->
-        <section class="slide">
+        <!-- Slide 26: XGBoost hyperparameters — spec-sheet (dense, 6 rows) -->
+        <section class="slide s-ens">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-corner reveal r1">
+                    <span class="tag">ENSEMBLE · 05</span>
                     <h2 contenteditable="true">Hyperparameter XGBoost yang Wajib Dituning</h2>
-                    <span class="lab-tag">ENSEMBLE · 05</span>
                 </div>
-                <div class="ledger reveal r2">
+                <div class="spec reveal r2">
                     <div class="row head"><span>PARAMETER</span><span>EFEK</span><span>TIPS</span></div>
                     <div class="row"><span class="c1" contenteditable="true">learning_rate</span><span class="c2" contenteditable="true">Ukuran langkah tiap round</span><span class="c3" contenteditable="true">Kecil (0.01–0.05) + banyak round = lebih stabil</span></div>
                     <div class="row"><span class="c1" contenteditable="true">max_depth</span><span class="c2" contenteditable="true">Kedalaman tiap tree</span><span class="c3" contenteditable="true">3–8 wajar; makin dalam = overfit cepat</span></div>
@@ -914,16 +1282,23 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
             </div>
         </section>
 
-        <!-- Slide 27: Code XGBoost early stopping -->
-        <section class="slide">
-            <div class="frame">
-                <div class="topbar reveal r1">
-                    <h2 contenteditable="true">XGBoost dengan Early Stopping</h2>
-                    <span class="lab-tag">KODE · XGBOOST</span>
+        <!-- Slide 27: Code XGBoost early stopping — editor hero + mini stop-curve -->
+        <section class="slide s-ens">
+            <div class="frame" style="display:flex; flex-direction:column; justify-content:center;">
+                <div class="reveal r1" style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:22px;">
+                    <span class="eyebrow">Kode · XGBoost dengan Early Stopping</span>
+                    <div style="color:var(--accent);" aria-hidden="true">
+                        <svg viewBox="0 0 240 80" style="width:240px; height:80px; overflow:visible;">
+                            <polyline points="4,10 40,26 76,40 112,52 148,60 184,66 220,70" fill="none" stroke="currentColor" stroke-width="2" opacity="0.45"/>
+                            <polyline points="4,20 40,34 76,46 112,52 148,50 184,56 220,64" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                            <line x1="126" y1="4" x2="126" y2="78" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>
+                            <text x="132" y="14" fill="currentColor" font-family="DM Mono, monospace" font-size="12">STOP</text>
+                        </svg>
+                    </div>
                 </div>
-                <div class="reveal r2">
-                    <p class="code-file-tag">xgboost_train.py</p>
-                    <div class="code-panel">
+                <div class="editor reveal r2">
+                    <div class="bar"><span class="dot fill"></span><span class="dot"></span><span class="dot"></span><span class="fname">xgboost_train.py</span></div>
+                    <div class="body">
 <span class="ln"><span class="kw">import</span> xgboost <span class="kw">as</span> xgb</span>
 <span class="ln">&#160;</span>
 <span class="ln">model = xgb.<span class="fn">XGBClassifier</span>(</span>
@@ -947,31 +1322,35 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
             </div>
         </section>
 
-        <!-- Slide 28: Trio SOTA -->
-        <section class="slide">
+        <!-- Slide 28: Trio SOTA — podium versus + model-zoo SOTA -->
+        <section class="slide s-ens">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-stack reveal r1">
+                    <span class="eyebrow">Ensemble · 06 — ★ SOTA</span>
                     <h2 contenteditable="true">XGBoost vs LightGBM vs CatBoost</h2>
-                    <span class="lab-tag">ENSEMBLE · 06 — ★ SOTA</span>
+                    <div class="rule"></div>
                 </div>
-                <div class="compare-grid reveal r2" style="height:auto;">
-                    <div class="compare-col">
-                        <span class="tag">XGBOOST</span>
+                <div class="duel three reveal r2" style="height:auto; margin-top:6px; align-items:end;">
+                    <div class="pane" style="padding-top:0;">
+                        <div style="height:14px; background:var(--accent); margin-bottom:22px;"></div>
+                        <span class="p-tag">XGBOOST</span>
                         <h3 contenteditable="true">Battle-tested</h3>
                         <p contenteditable="true">Ekosistem paling matang, referensi &amp; dukungan komunitas kompetisi paling luas.</p>
                     </div>
-                    <div class="compare-col">
-                        <span class="tag">LIGHTGBM</span>
+                    <div class="pane">
+                        <div style="height:14px; background:var(--accent-faint); margin-bottom:22px;"></div>
+                        <span class="p-tag">LIGHTGBM</span>
                         <h3 contenteditable="true">Leaf-wise, Cepat</h3>
                         <p contenteditable="true">Growth leaf-wise + histogram-based — biasanya tercepat di data besar.</p>
                     </div>
-                    <div class="compare-col">
-                        <span class="tag">CATBOOST</span>
+                    <div class="pane">
+                        <div style="height:14px; background:var(--accent-faint); margin-bottom:22px;"></div>
+                        <span class="p-tag">CATBOOST</span>
                         <h3 contenteditable="true">Kategorikal Native</h3>
                         <p contenteditable="true">Ordered target encoding bawaan — kuat saat fitur kategorikal dominan.</p>
                     </div>
                 </div>
-                <div class="callout-sota reveal r3" style="margin-top:48px;">
+                <div class="callout-sota reveal r3" style="margin-top:44px;">
                     <span class="tag">★ SOTA</span>
                     <span class="txt" contenteditable="true">Strategi juara: latih ketiganya, lalu stacking/blending prediksinya — model zoo, bukan model tunggal.</span>
                 </div>
@@ -981,126 +1360,191 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
         <!-- ============ 03 · CROSS-VALIDATION ============ -->
 
         <!-- Slide 29: Chapter divider 03 -->
-        <section class="slide slide--chapter">
-            <div class="pixel-glitch right"><div class="pg" style="width:100%"></div><div class="pg" style="width:48%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:72%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:60%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:36%"></div></div>
-            <div class="frame frame--loose" style="align-items:flex-start; text-align:left;">
+        <section class="slide s-cv slide--chapter">
+            <div class="ch-index" aria-hidden="true"><span class="ch-ghost">03</span></div>
+            <div class="frame frame--loose" style="align-items:flex-start; text-align:left; right:520px;">
+                <div class="ch-progress reveal r1"><span class="dot"></span><span class="dot"></span><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div>
                 <h2 class="ch-num reveal r1" contenteditable="true">03</h2>
                 <h2 class="ch-title reveal r2" contenteditable="true">Cross-Validation</h2>
                 <p class="ch-sub reveal r3" contenteditable="true">Cara mengukur performa yang tidak menipu diri sendiri — dan tidak menipu leaderboard.</p>
             </div>
         </section>
 
-        <!-- Slide 30: Kenapa single split tak cukup -->
-        <section class="slide slide--statement">
-            <div class="frame frame--loose" style="align-items:flex-start; text-align:left;">
-                <p class="kicker reveal r1">03 — Cross-Validation</p>
+        <!-- Slide 30: Statement single-split — poster, split-bar motif -->
+        <section class="slide s-cv">
+            <div class="poster bl">
+                <div class="glyph" style="right:130px; top:150px; display:flex; flex-direction:column; gap:12px;" aria-hidden="true">
+                    <div style="display:flex; width:360px; height:56px;"><span style="flex:0 0 78%; background:var(--accent-faint);"></span><span style="flex:1; background:var(--accent);"></span></div>
+                    <span style="font-family:var(--font-mono); font-size:14px; color:var(--accent); opacity:0.6;">1 split → train / test</span>
+                </div>
+                <p class="eyebrow p-kicker reveal r1">03 — Cross-Validation</p>
                 <p class="stmt reveal r2" contenteditable="true">Satu split, satu keberuntungan.</p>
                 <p class="stmt-sub reveal r3" contenteditable="true">Skor dari satu train/test split bisa naik-turun hanya karena baris mana yang kebetulan masuk test — variance ini menyesatkan keputusan model.</p>
             </div>
         </section>
 
-        <!-- Slide 31: K-Fold CV diagram -->
-        <section class="slide">
+        <!-- Slide 31: K-Fold — diagram-hero, cv-matrix full-bleed -->
+        <section class="slide s-cv">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-corner reveal r1">
+                    <span class="tag">VALIDASI · 01</span>
                     <h2 contenteditable="true">K-Fold Cross-Validation</h2>
-                    <span class="lab-tag">VALIDASI · 01</span>
                 </div>
-                <div class="cv-matrix reveal r2">
-                    <div class="fold-row"><span class="fold-label">ITERASI 1</span><div class="cells"><div class="cell valid"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div></div></div>
-                    <div class="fold-row"><span class="fold-label">ITERASI 2</span><div class="cells"><div class="cell"></div><div class="cell valid"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div></div></div>
-                    <div class="fold-row"><span class="fold-label">ITERASI 3</span><div class="cells"><div class="cell"></div><div class="cell"></div><div class="cell valid"></div><div class="cell"></div><div class="cell"></div></div></div>
-                    <div class="fold-row"><span class="fold-label">ITERASI 4</span><div class="cells"><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell valid"></div><div class="cell"></div></div></div>
-                    <div class="fold-row"><span class="fold-label">ITERASI 5</span><div class="cells"><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell valid"></div></div></div>
+                <div class="cv-matrix reveal r2" style="gap:18px; margin-top:6px;">
+                    <div class="fold-row"><span class="fold-label">ITERASI 1</span><div class="cells"><div class="cell valid" style="height:64px"></div><div class="cell" style="height:64px"></div><div class="cell" style="height:64px"></div><div class="cell" style="height:64px"></div><div class="cell" style="height:64px"></div></div></div>
+                    <div class="fold-row"><span class="fold-label">ITERASI 2</span><div class="cells"><div class="cell" style="height:64px"></div><div class="cell valid" style="height:64px"></div><div class="cell" style="height:64px"></div><div class="cell" style="height:64px"></div><div class="cell" style="height:64px"></div></div></div>
+                    <div class="fold-row"><span class="fold-label">ITERASI 3</span><div class="cells"><div class="cell" style="height:64px"></div><div class="cell" style="height:64px"></div><div class="cell valid" style="height:64px"></div><div class="cell" style="height:64px"></div><div class="cell" style="height:64px"></div></div></div>
+                    <div class="fold-row"><span class="fold-label">ITERASI 4</span><div class="cells"><div class="cell" style="height:64px"></div><div class="cell" style="height:64px"></div><div class="cell" style="height:64px"></div><div class="cell valid" style="height:64px"></div><div class="cell" style="height:64px"></div></div></div>
+                    <div class="fold-row"><span class="fold-label">ITERASI 5</span><div class="cells"><div class="cell" style="height:64px"></div><div class="cell" style="height:64px"></div><div class="cell" style="height:64px"></div><div class="cell" style="height:64px"></div><div class="cell valid" style="height:64px"></div></div></div>
                 </div>
-                <p class="lede dim reveal r3" style="margin-top:44px;" contenteditable="true">5 iterasi — tiap kali fold berbeda (biru pekat) jadi validation, sisanya training. Skor akhir = rata-rata 5 skor.</p>
+                <p class="lede dim reveal r3" style="margin-top:36px;" contenteditable="true">5 iterasi — tiap kali fold berbeda (biru pekat) jadi validation, sisanya training. Skor akhir = rata-rata 5 skor.</p>
             </div>
         </section>
 
-        <!-- Slide 32: Stratified K-Fold -->
-        <section class="slide">
+        <!-- Slide 32: Stratified K-Fold — data-embodied stacked class proportions -->
+        <section class="slide s-cv">
             <div class="frame">
-                <div class="topbar reveal r1">
-                    <h2 contenteditable="true">Stratified K-Fold — Wajib untuk Klasifikasi</h2>
-                    <span class="lab-tag">VALIDASI · 02</span>
+                <div class="hdr-bar reveal r1">
+                    <div class="bar"></div>
+                    <div class="txt"><span class="eyebrow">Validasi · 02</span><h2 contenteditable="true">Stratified K-Fold — Wajib untuk Klasifikasi</h2></div>
                 </div>
-                <ul class="body-list reveal r2" style="max-width:1650px;">
-                    <li contenteditable="true">K-Fold biasa membagi baris secara acak murni — proporsi kelas per fold bisa timpang.</li>
-                    <li contenteditable="true">Stratified K-Fold menjaga proporsi kelas target tetap sama di setiap fold.</li>
-                    <li contenteditable="true">Untuk data imbalance (churn ~5%), ini bukan opsional — tanpanya, satu fold bisa nyaris tanpa kelas positif.</li>
-                </ul>
+                <div class="split b reveal r2">
+                    <ul class="body-list" style="align-self:center;">
+                        <li contenteditable="true">K-Fold biasa membagi baris secara acak murni — proporsi kelas per fold bisa timpang.</li>
+                        <li contenteditable="true">Stratified K-Fold menjaga proporsi kelas target tetap sama di setiap fold.</li>
+                        <li contenteditable="true">Untuk data imbalance (churn ~5%), ini bukan opsional — tanpanya, satu fold bisa nyaris tanpa kelas positif.</li>
+                    </ul>
+                    <div style="align-self:center;" aria-hidden="true">
+                        <p class="eyebrow" style="margin-bottom:24px;">Proporsi ~5% churn di tiap fold</p>
+                        <div class="strat">
+                            <div class="col"><div class="stack"><div class="pos"></div><div class="neg"></div></div><div class="lab">F1</div></div>
+                            <div class="col"><div class="stack"><div class="pos"></div><div class="neg"></div></div><div class="lab">F2</div></div>
+                            <div class="col"><div class="stack"><div class="pos"></div><div class="neg"></div></div><div class="lab">F3</div></div>
+                            <div class="col"><div class="stack"><div class="pos"></div><div class="neg"></div></div><div class="lab">F4</div></div>
+                            <div class="col"><div class="stack"><div class="pos"></div><div class="neg"></div></div><div class="lab">F5</div></div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- Slide 33: CV khusus -->
-        <section class="slide">
+        <!-- Slide 33: CV khusus — versus, two contrasting split diagrams -->
+        <section class="slide s-cv">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-stack reveal r1">
+                    <span class="eyebrow">Validasi · 03 — ★</span>
                     <h2 contenteditable="true">CV Khusus — Saat K-Fold Biasa Berbahaya</h2>
-                    <span class="lab-tag">VALIDASI · 03 — ★</span>
+                    <div class="rule"></div>
                 </div>
-                <div class="compare-grid reveal r2" style="height:auto;">
-                    <div class="compare-col">
-                        <span class="tag">GROUPKFOLD</span>
+                <div class="duel two reveal r2" style="height:auto; margin-top:14px;">
+                    <div class="pane">
+                        <span class="p-tag">GROUPKFOLD</span>
                         <h3 contenteditable="true">Data Berkelompok</h3>
+                        <div style="display:flex; gap:8px; margin:8px 0 6px;" aria-hidden="true">
+                            <span style="flex:1;height:40px;background:var(--accent);"></span><span style="flex:1;height:40px;background:var(--accent);"></span>
+                            <span style="flex:1;height:40px;background:var(--accent-faint);border:1.5px solid var(--accent);"></span><span style="flex:1;height:40px;background:var(--accent-faint);border:1.5px solid var(--accent);"></span>
+                            <span style="flex:1;height:40px;background:var(--accent);"></span><span style="flex:1;height:40px;background:var(--accent);"></span>
+                        </div>
+                        <p style="font-family:var(--font-mono);font-size:14px;color:var(--accent);opacity:0.7;margin-bottom:6px;" aria-hidden="true">satu pelanggan = satu blok utuh</p>
                         <p contenteditable="true">Satu pelanggan punya banyak baris? Pastikan satu grup tidak tersebar di train dan validation sekaligus.</p>
                     </div>
-                    <div class="compare-col">
-                        <span class="tag">TIMESERIESSPLIT</span>
+                    <div class="pane">
+                        <span class="p-tag">TIMESERIESSPLIT</span>
                         <h3 contenteditable="true">Data Berurutan Waktu</h3>
+                        <div style="display:flex; align-items:center; gap:10px; margin:8px 0 6px;" aria-hidden="true">
+                            <span style="flex:3;height:40px;background:var(--accent);"></span>
+                            <span style="flex:1;height:40px;background:var(--accent-faint);border:1.5px solid var(--accent);"></span>
+                            <span style="font-family:var(--font-mono);color:var(--accent);">→ waktu</span>
+                        </div>
+                        <p style="font-family:var(--font-mono);font-size:14px;color:var(--accent);opacity:0.7;margin-bottom:6px;" aria-hidden="true">train = masa lalu · valid = masa depan</p>
                         <p contenteditable="true">Validation harus selalu "di masa depan" dari training — K-Fold acak biasa membocorkan masa depan ke masa lalu.</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Slide 34: CV + tuning -->
-        <section class="slide">
+        <!-- Slide 34: CV + tuning — versus search visuals + AWAS -->
+        <section class="slide s-cv">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-corner reveal r1">
+                    <span class="tag">VALIDASI · 04</span>
                     <h2 contenteditable="true">Cross-Validation + Tuning Hyperparameter</h2>
-                    <span class="lab-tag">VALIDASI · 04</span>
                 </div>
-                <ul class="body-list reveal r2" style="max-width:1650px;">
-                    <li contenteditable="true"><b>Grid Search</b> — coba semua kombinasi; teliti tapi mahal saat parameter banyak.</li>
-                    <li contenteditable="true"><b>Random Search</b> — sampling acak dari ruang parameter; sering "cukup baik" jauh lebih cepat.</li>
-                    <li contenteditable="true"><b>Optuna</b> — pencarian Bayesian yang belajar dari percobaan sebelumnya; standar kompetisi modern.</li>
-                </ul>
-                <div class="callout-warn reveal r3" style="margin-top:48px;">
+                <div class="split a reveal r2">
+                    <ul class="body-list" style="align-self:center;">
+                        <li contenteditable="true"><b>Grid Search</b> — coba semua kombinasi; teliti tapi mahal saat parameter banyak.</li>
+                        <li contenteditable="true"><b>Random Search</b> — sampling acak dari ruang parameter; sering "cukup baik" jauh lebih cepat.</li>
+                        <li contenteditable="true"><b>Optuna</b> — pencarian Bayesian yang belajar dari percobaan sebelumnya; standar kompetisi modern.</li>
+                    </ul>
+                    <div style="align-self:center; display:flex; gap:26px;" aria-hidden="true">
+                        <div style="text-align:center;">
+                            <div style="width:150px;height:150px;border:1.5px solid var(--accent-line); display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(4,1fr);">
+                                <span style="border:1px solid var(--accent-line);"></span><span style="border:1px solid var(--accent-line);"></span><span style="border:1px solid var(--accent-line);"></span><span style="border:1px solid var(--accent-line);"></span>
+                                <span style="border:1px solid var(--accent-line);"></span><span style="border:1px solid var(--accent-line);"></span><span style="border:1px solid var(--accent-line);"></span><span style="border:1px solid var(--accent-line);"></span>
+                                <span style="border:1px solid var(--accent-line);"></span><span style="border:1px solid var(--accent-line);"></span><span style="border:1px solid var(--accent-line);"></span><span style="border:1px solid var(--accent-line);"></span>
+                                <span style="border:1px solid var(--accent-line);"></span><span style="border:1px solid var(--accent-line);"></span><span style="border:1px solid var(--accent-line);"></span><span style="border:1px solid var(--accent-line);"></span>
+                            </div>
+                            <p style="font-family:var(--font-mono);font-size:14px;color:var(--ink);margin-top:12px;">Grid</p>
+                        </div>
+                        <div style="text-align:center;">
+                            <div class="searchviz" style="width:150px;height:150px;">
+                                <i style="left:20%;top:30%"></i><i style="left:62%;top:14%"></i><i style="left:40%;top:70%"></i><i style="left:80%;top:52%"></i><i style="left:14%;top:82%"></i><i style="left:54%;top:44%"></i>
+                            </div>
+                            <p style="font-family:var(--font-mono);font-size:14px;color:var(--ink);margin-top:12px;">Random</p>
+                        </div>
+                        <div style="text-align:center;">
+                            <div class="searchviz" style="width:150px;height:150px;">
+                                <svg viewBox="0 0 150 150" style="position:absolute;inset:0;color:var(--accent);"><polyline points="20,120 45,90 75,84 100,50 118,40" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                                <i style="left:11%;top:78%"></i><i style="left:29%;top:58%"></i><i style="left:49%;top:54%"></i><i style="left:66%;top:32%"></i><i style="left:78%;top:25%;background:var(--accent);width:16px;height:16px;"></i>
+                            </div>
+                            <p style="font-family:var(--font-mono);font-size:14px;color:var(--ink);margin-top:12px;">Optuna</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="callout-warn reveal r3" style="margin-top:20px;">
                     <span class="tag">AWAS</span>
                     <span class="txt" contenteditable="true">Jangan pernah tuning berdasar skor test set — test set hanya untuk evaluasi akhir, sekali.</span>
                 </div>
             </div>
         </section>
 
-        <!-- Slide 35: OOF & aturan emas -->
-        <section class="slide">
+        <!-- Slide 35: OOF & golden rule — split OOF assembly + SOTA -->
+        <section class="slide s-cv">
             <div class="frame">
-                <div class="topbar reveal r1">
-                    <h2 contenteditable="true">Out-of-Fold Predictions &amp; Aturan Emasnya</h2>
-                    <span class="lab-tag">VALIDASI · 05 — ★ SOTA</span>
+                <div class="hdr-bar reveal r1">
+                    <div class="bar"></div>
+                    <div class="txt"><span class="eyebrow">Validasi · 05 — ★ SOTA</span><h2 contenteditable="true">Out-of-Fold Predictions &amp; Aturan Emasnya</h2></div>
                 </div>
-                <ul class="body-list reveal r2" style="max-width:1650px;">
-                    <li contenteditable="true"><b>OOF predictions</b> — gabungan prediksi validation dari seluruh fold; "prediksi jujur" di semua data train.</li>
-                    <li contenteditable="true">Dipakai untuk stacking, evaluasi metrik, dan mendeteksi overfitting sebelum submit.</li>
-                </ul>
-                <div class="callout-sota reveal r3" style="margin-top:48px;">
+                <div class="split a reveal r2">
+                    <ul class="body-list" style="align-self:center;">
+                        <li contenteditable="true"><b>OOF predictions</b> — gabungan prediksi validation dari seluruh fold; "prediksi jujur" di semua data train.</li>
+                        <li contenteditable="true">Dipakai untuk stacking, evaluasi metrik, dan mendeteksi overfitting sebelum submit.</li>
+                    </ul>
+                    <div style="align-self:center;" aria-hidden="true">
+                        <p class="eyebrow" style="margin-bottom:22px;">Tiap slice validation → satu vektor OOF</p>
+                        <div style="display:flex; flex-direction:column; gap:10px;">
+                            <div style="display:flex; gap:8px;"><span style="width:130px;font-family:var(--font-mono);font-size:14px;color:var(--accent);">FOLD 1</span><span style="flex:1;height:26px;background:var(--accent);"></span><span style="flex:1;height:26px;background:var(--accent-faint);"></span><span style="flex:1;height:26px;background:var(--accent-faint);"></span><span style="flex:1;height:26px;background:var(--accent-faint);"></span></div>
+                            <div style="display:flex; gap:8px;"><span style="width:130px;font-family:var(--font-mono);font-size:14px;color:var(--accent);">FOLD 2</span><span style="flex:1;height:26px;background:var(--accent-faint);"></span><span style="flex:1;height:26px;background:var(--accent);"></span><span style="flex:1;height:26px;background:var(--accent-faint);"></span><span style="flex:1;height:26px;background:var(--accent-faint);"></span></div>
+                            <div style="display:flex; gap:8px;"><span style="width:130px;font-family:var(--font-mono);font-size:14px;color:var(--accent);">FOLD 3</span><span style="flex:1;height:26px;background:var(--accent-faint);"></span><span style="flex:1;height:26px;background:var(--accent-faint);"></span><span style="flex:1;height:26px;background:var(--accent);"></span><span style="flex:1;height:26px;background:var(--accent-faint);"></span></div>
+                            <div style="display:flex; gap:8px;"><span style="width:130px;font-family:var(--font-mono);font-size:14px;color:var(--accent);">FOLD 4</span><span style="flex:1;height:26px;background:var(--accent-faint);"></span><span style="flex:1;height:26px;background:var(--accent-faint);"></span><span style="flex:1;height:26px;background:var(--accent-faint);"></span><span style="flex:1;height:26px;background:var(--accent);"></span></div>
+                            <div style="display:flex; gap:8px; margin-top:8px;"><span style="width:130px;font-family:var(--font-mono);font-size:14px;color:var(--ink);">= OOF</span><span style="flex:1;height:30px;background:var(--accent);"></span><span style="flex:1;height:30px;background:var(--accent);"></span><span style="flex:1;height:30px;background:var(--accent);"></span><span style="flex:1;height:30px;background:var(--accent);"></span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="callout-sota reveal r3" style="margin-top:20px;">
                     <span class="tag">★ SOTA</span>
                     <span class="txt" contenteditable="true">Local CV harus meniru cara leaderboard membagi data. Begitu CV lokal dan leaderboard "sepakat" — percaya CV, bukan leaderboard publik.</span>
                 </div>
             </div>
         </section>
 
-        <!-- Slide 36: Code StratifiedKFold + OOF -->
-        <section class="slide">
-            <div class="frame">
-                <div class="topbar reveal r1">
-                    <h2 contenteditable="true">StratifiedKFold + Out-of-Fold di Praktik</h2>
-                    <span class="lab-tag">KODE · SKLEARN</span>
-                </div>
-                <div class="reveal r2">
-                    <p class="code-file-tag">cv_oof.py</p>
-                    <div class="code-panel">
+        <!-- Slide 36: Code CV/OOF — editor hero -->
+        <section class="slide s-cv">
+            <div class="frame" style="display:flex; flex-direction:column; justify-content:center;">
+                <p class="eyebrow reveal r1" style="margin-bottom:22px;">Kode · Sklearn — StratifiedKFold + Out-of-Fold di Praktik</p>
+                <div class="editor reveal r2">
+                    <div class="bar"><span class="dot fill"></span><span class="dot"></span><span class="dot"></span><span class="fname">cv_oof.py</span></div>
+                    <div class="body">
 <span class="ln"><span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> StratifiedKFold</span>
 <span class="ln"><span class="kw">import</span> numpy <span class="kw">as</span> np</span>
 <span class="ln">&#160;</span>
@@ -1123,43 +1567,43 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
         <!-- ============ 04 · IMBALANCED DATA ============ -->
 
         <!-- Slide 37: Chapter divider 04 -->
-        <section class="slide slide--chapter">
-            <div class="pixel-glitch right"><div class="pg" style="width:100%"></div><div class="pg" style="width:66%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:50%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:78%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:34%"></div></div>
-            <div class="frame frame--loose" style="align-items:flex-start; text-align:left;">
+        <section class="slide s-imb slide--chapter">
+            <div class="ch-index" aria-hidden="true"><span class="ch-ghost">04</span></div>
+            <div class="frame frame--loose" style="align-items:flex-start; text-align:left; right:520px;">
+                <div class="ch-progress reveal r1"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot on"></span><span class="dot"></span></div>
                 <h2 class="ch-num reveal r1" contenteditable="true">04</h2>
                 <h2 class="ch-title reveal r2" contenteditable="true">Imbalanced Data</h2>
                 <p class="ch-sub reveal r3" contenteditable="true">Saat kelas positif langka: metrik, sampling, dan threshold yang benar.</p>
             </div>
         </section>
 
-        <!-- Slide 38: Jebakan accuracy -->
-        <section class="slide slide--statement">
-            <div class="frame frame--loose" style="align-items:flex-start; text-align:left;">
-                <p class="kicker reveal r1">04 — Imbalanced Data</p>
-                <p class="stmt reveal r2" contenteditable="true">99% akurat, dan tidak berguna sama sekali.</p>
+        <!-- Slide 38: Statement — number-hero, giant struck 99% -->
+        <section class="slide s-imb">
+            <div class="poster tl">
+                <p class="eyebrow p-kicker reveal r1">04 — Imbalanced Data</p>
+                <p class="stmt numstmt reveal r2" contenteditable="true"><span class="fig">99%</span>akurat, dan tidak berguna sama sekali.</p>
                 <p class="stmt-sub reveal r3" contenteditable="true">Model yang selalu menebak "tidak churn" pada data 95:5 sudah dapat akurasi 95% — tanpa belajar apa pun tentang siapa yang benar-benar churn.</p>
             </div>
         </section>
 
-        <!-- Slide 39: Metrik yang benar -->
-        <section class="slide">
+        <!-- Slide 39: Metrics — diagram-hero, big confusion matrix + metric bullets -->
+        <section class="slide s-imb">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-stack reveal r1">
+                    <span class="eyebrow">Imbalance · 01</span>
                     <h2 contenteditable="true">Metrik yang Benar untuk Data Timpang</h2>
-                    <span class="lab-tag">IMBALANCE · 01</span>
+                    <div class="rule"></div>
                 </div>
-                <div class="content-split reveal r2">
-                    <div class="col" style="flex:1.1;">
-                        <ul class="body-list">
-                            <li contenteditable="true"><b>Precision</b> — dari yang diprediksi positif, berapa persen benar-benar positif?</li>
-                            <li contenteditable="true"><b>Recall</b> — dari yang benar-benar positif, berapa persen berhasil ditangkap?</li>
-                            <li contenteditable="true"><b>F1-score</b> — harmonic mean precision &amp; recall, satu angka ringkas.</li>
-                            <li contenteditable="true"><b>PR-AUC vs ROC-AUC</b> — PR-AUC jauh lebih informatif saat kelas positif langka.</li>
-                        </ul>
-                    </div>
-                    <div class="col" style="flex:1;">
-                        <p class="kicker panel-label">Confusion Matrix</p>
-                        <div class="cmatrix" style="height:420px;">
+                <div class="split a reveal r2" style="gap:80px;">
+                    <ul class="body-list" style="align-self:center;">
+                        <li contenteditable="true"><b>Precision</b> — dari yang diprediksi positif, berapa persen benar-benar positif?</li>
+                        <li contenteditable="true"><b>Recall</b> — dari yang benar-benar positif, berapa persen berhasil ditangkap?</li>
+                        <li contenteditable="true"><b>F1-score</b> — harmonic mean precision &amp; recall, satu angka ringkas.</li>
+                        <li contenteditable="true"><b>PR-AUC vs ROC-AUC</b> — PR-AUC jauh lebih informatif saat kelas positif langka.</li>
+                    </ul>
+                    <div style="align-self:center;">
+                        <p class="eyebrow" style="margin-bottom:22px;">Confusion Matrix</p>
+                        <div class="cmatrix" style="height:360px;">
                             <div class="axis-label"></div>
                             <div class="axis-label">Prediksi<br>Positif</div>
                             <div class="axis-label">Prediksi<br>Negatif</div>
@@ -1175,98 +1619,149 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
             </div>
         </section>
 
-        <!-- Slide 40: Level data — sampling -->
-        <section class="slide">
+        <!-- Slide 40: Sampling — data-embodied, three sampling bar-pairs -->
+        <section class="slide s-imb">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-corner reveal r1">
+                    <span class="tag">IMBALANCE · 02</span>
                     <h2 contenteditable="true">Level Data — Sampling Ulang</h2>
-                    <span class="lab-tag">IMBALANCE · 02</span>
                 </div>
-                <div class="compare-grid reveal r2" style="height:auto;">
-                    <div class="compare-col">
-                        <span class="tag">ORIGINAL</span>
+                <div class="duel three reveal r2" style="height:auto; margin-top:20px; align-items:end;">
+                    <div class="pane">
+                        <span class="p-tag">ORIGINAL</span>
                         <h3 contenteditable="true">Timpang</h3>
-                        <div class="mini-bars"><div class="bar" style="height:22px"></div><div class="bar" style="height:150px"></div></div>
+                        <div class="mini-bars"><div class="bar minor" style="height:26px"></div><div class="bar major" style="height:180px"></div></div>
                         <div class="mini-bars-labels"><span>Minoritas</span><span>Mayoritas</span></div>
                     </div>
-                    <div class="compare-col">
-                        <span class="tag">OVERSAMPLING</span>
+                    <div class="pane">
+                        <span class="p-tag">OVERSAMPLING</span>
                         <h3 contenteditable="true">SMOTE</h3>
-                        <div class="mini-bars"><div class="bar" style="height:150px"></div><div class="bar" style="height:150px"></div></div>
+                        <div class="mini-bars"><div class="bar minor" style="height:180px"></div><div class="bar major" style="height:180px"></div></div>
                         <div class="mini-bars-labels"><span>Minoritas</span><span>Mayoritas</span></div>
                     </div>
-                    <div class="compare-col">
-                        <span class="tag">UNDERSAMPLING</span>
+                    <div class="pane">
+                        <span class="p-tag">UNDERSAMPLING</span>
                         <h3 contenteditable="true">Random</h3>
-                        <div class="mini-bars"><div class="bar" style="height:22px"></div><div class="bar" style="height:32px"></div></div>
+                        <div class="mini-bars"><div class="bar minor" style="height:26px"></div><div class="bar major" style="height:38px"></div></div>
                         <div class="mini-bars-labels"><span>Minoritas</span><span>Mayoritas</span></div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Slide 41: Level algoritma -->
-        <section class="slide">
+        <!-- Slide 41: Algorithm-level — annotated balance scale -->
+        <section class="slide s-imb">
             <div class="frame">
-                <div class="topbar reveal r1">
-                    <h2 contenteditable="true">Level Algoritma — Bobot, Bukan Data</h2>
-                    <span class="lab-tag">IMBALANCE · 03</span>
+                <div class="hdr-bar reveal r1">
+                    <div class="bar"></div>
+                    <div class="txt"><span class="eyebrow">Imbalance · 03</span><h2 contenteditable="true">Level Algoritma — Bobot, Bukan Data</h2></div>
                 </div>
-                <ul class="body-list reveal r2" style="max-width:1680px;">
-                    <li contenteditable="true"><b>class_weight="balanced"</b> — sklearn otomatis membobot kelas minoritas lebih berat saat menghitung loss.</li>
-                    <li contenteditable="true"><b>scale_pos_weight</b> — XGBoost/LightGBM: rasio (jumlah negatif ÷ jumlah positif) sebagai bobot kelas positif.</li>
-                    <li contenteditable="true">Tidak menduplikasi/menghapus baris data — lebih ringan, sering jadi baseline pertama yang dicoba.</li>
-                </ul>
+                <div class="split a reveal r2">
+                    <ul class="body-list" style="align-self:center;">
+                        <li contenteditable="true"><b>class_weight="balanced"</b> — sklearn otomatis membobot kelas minoritas lebih berat saat menghitung loss.</li>
+                        <li contenteditable="true"><b>scale_pos_weight</b> — XGBoost/LightGBM: rasio (jumlah negatif ÷ jumlah positif) sebagai bobot kelas positif.</li>
+                        <li contenteditable="true">Tidak menduplikasi/menghapus baris data — lebih ringan, sering jadi baseline pertama yang dicoba.</li>
+                    </ul>
+                    <div style="align-self:center; color:var(--accent);" aria-hidden="true">
+                        <svg viewBox="0 0 420 300" style="width:100%; max-width:440px; height:auto; overflow:visible;">
+                            <line x1="210" y1="40" x2="210" y2="235" stroke="currentColor" stroke-width="3"/>
+                            <line x1="70" y1="60" x2="350" y2="60" stroke="currentColor" stroke-width="4"/>
+                            <line x1="70" y1="60" x2="70" y2="96" stroke="currentColor" stroke-width="2"/>
+                            <line x1="350" y1="60" x2="350" y2="96" stroke="currentColor" stroke-width="2"/>
+                            <path d="M40 96 h60 l-14 34 h-32 z" fill="var(--accent-faint)" stroke="currentColor" stroke-width="2"/>
+                            <path d="M320 96 h60 l-14 34 h-32 z" fill="var(--accent-faint)" stroke="currentColor" stroke-width="2"/>
+                            <rect x="52" y="70" width="36" height="24" fill="currentColor"/>
+                            <text x="70" y="150" text-anchor="middle" fill="currentColor" font-family="DM Mono, monospace" font-size="14">minoritas</text>
+                            <text x="70" y="170" text-anchor="middle" fill="currentColor" font-family="DM Mono, monospace" font-size="13" opacity="0.6">×bobot besar</text>
+                            <rect x="332" y="82" width="36" height="12" fill="currentColor" opacity="0.5"/>
+                            <text x="350" y="150" text-anchor="middle" fill="currentColor" font-family="DM Mono, monospace" font-size="14">mayoritas</text>
+                            <path d="M180 235 h60 l24 34 h-108 z" fill="currentColor"/>
+                        </svg>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- Slide 42: Threshold tuning -->
-        <section class="slide">
+        <!-- Slide 42: Threshold tuning — annotated PR curve + threshold + SOTA -->
+        <section class="slide s-imb">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-corner reveal r1">
+                    <span class="tag">IMBALANCE · 04 — ★ SOTA</span>
                     <h2 contenteditable="true">Threshold Tuning — Menang Murah</h2>
-                    <span class="lab-tag">IMBALANCE · 04 — ★ SOTA</span>
                 </div>
-                <ul class="body-list reveal r2" style="max-width:1680px;">
-                    <li contenteditable="true">Default threshold 0.5 jarang optimal saat kelas timpang.</li>
-                    <li contenteditable="true">Geser threshold berdasar kurva precision-recall untuk memaksimalkan F1 atau metrik kompetisi.</li>
-                    <li contenteditable="true">Kalibrasi probabilitas (Platt scaling / isotonic) membuat skor lebih bisa dipercaya sebelum threshold ditentukan.</li>
-                </ul>
-                <div class="callout-sota reveal r3" style="margin-top:44px;">
+                <div class="split a reveal r2">
+                    <ul class="body-list" style="align-self:center;">
+                        <li contenteditable="true">Default threshold 0.5 jarang optimal saat kelas timpang.</li>
+                        <li contenteditable="true">Geser threshold berdasar kurva precision-recall untuk memaksimalkan F1 atau metrik kompetisi.</li>
+                        <li contenteditable="true">Kalibrasi probabilitas (Platt scaling / isotonic) membuat skor lebih bisa dipercaya sebelum threshold ditentukan.</li>
+                    </ul>
+                    <div style="align-self:center; color:var(--accent);" aria-hidden="true">
+                        <svg viewBox="0 0 380 300" style="width:100%; max-width:420px; height:auto; overflow:visible;">
+                            <line x1="40" y1="20" x2="40" y2="250" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="40" y1="250" x2="360" y2="250" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M40 40 C160 46 250 120 340 240" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                            <line x1="210" y1="20" x2="210" y2="250" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/>
+                            <circle cx="210" cy="110" r="8" fill="currentColor"/>
+                            <text x="218" y="40" fill="currentColor" font-family="DM Mono, monospace" font-size="14">threshold*</text>
+                            <text x="8" y="30" fill="currentColor" font-family="DM Mono, monospace" font-size="13" opacity="0.7">P</text>
+                            <text x="346" y="272" fill="currentColor" font-family="DM Mono, monospace" font-size="13" opacity="0.7">R</text>
+                        </svg>
+                    </div>
+                </div>
+                <div class="callout-sota reveal r3" style="margin-top:20px;">
                     <span class="tag">★ SOTA</span>
                     <span class="txt" contenteditable="true">Sering jadi "menang murah" — tak perlu model baru, cukup cari threshold optimal di validation set.</span>
                 </div>
             </div>
         </section>
 
-        <!-- Slide 43: SMOTE aman dari leakage -->
-        <section class="slide">
+        <!-- Slide 43: SMOTE safe — versus in-fold vs before-split + AWAS -->
+        <section class="slide s-imb">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-stack reveal r1">
+                    <span class="eyebrow">Imbalance · 05 — ★ SOTA</span>
                     <h2 contenteditable="true">SMOTE yang Aman dari Leakage</h2>
-                    <span class="lab-tag">IMBALANCE · 05 — ★ SOTA</span>
+                    <div class="rule"></div>
                 </div>
-                <ul class="body-list reveal r2" style="max-width:1680px;">
-                    <li contenteditable="true">SMOTE membuat sampel sintetis minoritas dengan interpolasi antar tetangga terdekat.</li>
-                    <li contenteditable="true">Harus diterapkan HANYA pada data training di dalam setiap fold — tak pernah di seluruh dataset sebelum split.</li>
-                </ul>
-                <div class="callout-warn reveal r3" style="margin-top:48px;">
+                <div class="split b reveal r2">
+                    <ul class="body-list" style="align-self:center;">
+                        <li contenteditable="true">SMOTE membuat sampel sintetis minoritas dengan interpolasi antar tetangga terdekat.</li>
+                        <li contenteditable="true">Harus diterapkan HANYA pada data training di dalam setiap fold — tak pernah di seluruh dataset sebelum split.</li>
+                    </ul>
+                    <div style="align-self:center; display:flex; flex-direction:column; gap:26px;" aria-hidden="true">
+                        <div>
+                            <p style="font-family:var(--font-mono); font-size:15px; color:var(--accent); margin-bottom:10px;">✕ SMOTE sebelum split</p>
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <span style="flex:1; height:34px; background:var(--accent-faint); border:1.5px solid var(--accent);"></span>
+                                <span style="font-family:var(--font-mono); color:var(--accent);">→</span>
+                                <span style="flex:2; height:34px; background:repeating-linear-gradient(135deg,var(--accent-faint) 0 3px,transparent 3px 9px); border:1.5px solid var(--accent);"></span>
+                            </div>
+                            <p style="font-family:var(--font-mono); font-size:13px; color:var(--ink-60); margin-top:8px;">sintetis mengintip validation</p>
+                        </div>
+                        <div>
+                            <p style="font-family:var(--font-mono); font-size:15px; color:var(--accent); margin-bottom:10px;">✓ SMOTE di dalam fold</p>
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <span style="flex:2; height:34px; background:var(--accent);"></span>
+                                <span style="flex:1; height:34px; background:var(--paper); border:1.5px solid var(--accent);"></span>
+                            </div>
+                            <p style="font-family:var(--font-mono); font-size:13px; color:var(--ink-60); margin-top:8px;">train di-resample · valid tetap asli</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="callout-warn reveal r3" style="margin-top:20px;">
                     <span class="tag">AWAS LEAKAGE</span>
                     <span class="txt" contenteditable="true">SMOTE sebelum split membuat sampel sintetis "mengintip" data validation — skor CV jadi optimis palsu.</span>
                 </div>
             </div>
         </section>
 
-        <!-- Slide 44: Code imblearn pipeline -->
-        <section class="slide">
-            <div class="frame">
-                <div class="topbar reveal r1">
-                    <h2 contenteditable="true">SMOTE di Dalam Fold, Bukan di Luar</h2>
-                    <span class="lab-tag">KODE · IMBALANCED-LEARN</span>
-                </div>
-                <div class="reveal r2">
-                    <p class="code-file-tag">imbalanced_pipeline.py</p>
-                    <div class="code-panel">
+        <!-- Slide 44: Code imblearn — editor hero -->
+        <section class="slide s-imb">
+            <div class="frame" style="display:flex; flex-direction:column; justify-content:center;">
+                <p class="eyebrow reveal r1" style="margin-bottom:22px;">Kode · Imbalanced-learn — SMOTE di Dalam Fold, Bukan di Luar</p>
+                <div class="editor reveal r2">
+                    <div class="bar"><span class="dot fill"></span><span class="dot"></span><span class="dot"></span><span class="fname">imbalanced_pipeline.py</span></div>
+                    <div class="body">
 <span class="ln"><span class="kw">from</span> imblearn.pipeline <span class="kw">import</span> Pipeline <span class="kw">as</span> ImbPipeline</span>
 <span class="ln"><span class="kw">from</span> imblearn.over_sampling <span class="kw">import</span> SMOTE</span>
 <span class="ln"><span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> StratifiedKFold</span>
@@ -1285,28 +1780,16 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
             </div>
         </section>
 
-        <!-- Slide 45: Ringkasan Imbalance -->
-        <section class="slide">
-            <div class="frame">
-                <div class="topbar reveal r1">
-                    <h2 contenteditable="true">Ringkasan — Imbalanced Data</h2>
-                    <span class="lab-tag">RECAP</span>
-                </div>
-                <div class="compare-grid reveal r2">
-                    <div class="compare-col">
-                        <span class="tag">TIP 01</span>
-                        <h3 contenteditable="true">Jangan percaya accuracy</h3>
-                        <p contenteditable="true">Pakai PR-AUC, F1, atau recall sesuai tujuan bisnis.</p>
-                    </div>
-                    <div class="compare-col">
-                        <span class="tag">TIP 02</span>
-                        <h3 contenteditable="true">Coba bobot dulu</h3>
-                        <p contenteditable="true">class_weight / scale_pos_weight lebih ringan sebelum SMOTE.</p>
-                    </div>
-                    <div class="compare-col">
-                        <span class="tag">TIP 03</span>
-                        <h3 contenteditable="true">SMOTE di dalam fold</h3>
-                        <p contenteditable="true">Selalu resample setelah split, tak pernah sebelumnya.</p>
+        <!-- Slide 45: Recap Imbalance — receipt / ticket in scarlet -->
+        <section class="slide s-imb">
+            <div class="frame" style="display:flex; flex-direction:column; justify-content:center;">
+                <p class="eyebrow reveal r1" style="margin-bottom:30px;">Ringkasan — Imbalanced Data</p>
+                <div class="receipt reveal r2">
+                    <div class="r-head"><span class="t" contenteditable="true">Imbalanced Data</span><span class="n">RECAP · 04 / 05</span></div>
+                    <div class="r-body">
+                        <div class="r-item"><span class="num">TIP 01</span><h3 contenteditable="true">Jangan percaya accuracy</h3><p contenteditable="true">Pakai PR-AUC, F1, atau recall sesuai tujuan bisnis.</p></div>
+                        <div class="r-item"><span class="num">TIP 02</span><h3 contenteditable="true">Coba bobot dulu</h3><p contenteditable="true">class_weight / scale_pos_weight lebih ringan sebelum SMOTE.</p></div>
+                        <div class="r-item"><span class="num">TIP 03</span><h3 contenteditable="true">SMOTE di dalam fold</h3><p contenteditable="true">Selalu resample setelah split, tak pernah sebelumnya.</p></div>
                     </div>
                 </div>
             </div>
@@ -1315,63 +1798,58 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
         <!-- ============ 05 · SOTA COMPETITION PLAYBOOK ============ -->
 
         <!-- Slide 46: Chapter divider 05 -->
-        <section class="slide slide--chapter">
-            <div class="pixel-glitch right"><div class="pg" style="width:100%"></div><div class="pg" style="width:54%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:68%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:42%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:80%"></div></div>
-            <div class="frame frame--loose" style="align-items:flex-start; text-align:left;">
+        <section class="slide s-sota slide--chapter">
+            <div class="ch-index" aria-hidden="true"><span class="ch-ghost">05</span></div>
+            <div class="frame frame--loose" style="align-items:flex-start; text-align:left; right:520px;">
+                <div class="ch-progress reveal r1"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot on"></span></div>
                 <h2 class="ch-num reveal r1" contenteditable="true">05</h2>
                 <h2 class="ch-title reveal r2" contenteditable="true">SOTA Competition Playbook</h2>
                 <p class="ch-sub reveal r3" contenteditable="true">Merangkai empat pilar jadi satu pipeline ala top-tier kompetisi.</p>
             </div>
         </section>
 
-        <!-- Slide 47: Pipeline end-to-end -->
-        <section class="slide">
+        <!-- Slide 47: Pipeline — sequence climax, 9 nodes coloured by origin section -->
+        <section class="slide s-sota">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-stack reveal r1">
+                    <span class="eyebrow">Playbook · 01</span>
                     <h2 contenteditable="true">Pipeline Juara, End-to-End</h2>
-                    <span class="lab-tag">PLAYBOOK · 01</span>
+                    <div class="rule"></div>
                 </div>
-                <div class="flow reveal r2">
-                    <div class="step"><span class="n">01</span><span class="t" contenteditable="true">EDA</span></div>
-                    <span class="arrow">→</span>
-                    <div class="step"><span class="n">02</span><span class="t" contenteditable="true">Feature Engineering</span></div>
-                    <span class="arrow">→</span>
-                    <div class="step"><span class="n">03</span><span class="t" contenteditable="true">CV Kokoh (Stratified/Group)</span></div>
-                    <span class="arrow">→</span>
-                    <div class="step"><span class="n">04</span><span class="t" contenteditable="true">Model Zoo (XGB / LGBM / CatBoost)</span></div>
-                    <span class="arrow">→</span>
-                    <div class="step"><span class="n">05</span><span class="t" contenteditable="true">Tuning (Optuna)</span></div>
-                    <span class="arrow">→</span>
-                    <div class="step"><span class="n">06</span><span class="t" contenteditable="true">Tangani Imbalance</span></div>
-                    <span class="arrow">→</span>
-                    <div class="step"><span class="n">07</span><span class="t" contenteditable="true">OOF Stacking</span></div>
-                    <span class="arrow">→</span>
-                    <div class="step"><span class="n">08</span><span class="t" contenteditable="true">Blend</span></div>
-                    <span class="arrow">→</span>
-                    <div class="step"><span class="n">09</span><span class="t" contenteditable="true">Submit</span></div>
+                <div class="journey reveal r2" style="margin-top:10px;">
+                    <div class="node" style="--step:#1F2BE0;"><span class="n">01</span><span class="t" contenteditable="true">EDA</span></div>
+                    <div class="node" style="--step:#EE5A24;"><span class="n">02</span><span class="t" contenteditable="true">Feature Engineering</span></div>
+                    <div class="node" style="--step:#6B2FB3;"><span class="n">03</span><span class="t" contenteditable="true">CV Kokoh (Stratified/Group)</span></div>
+                    <div class="node" style="--step:#1F8A4C;"><span class="n">04</span><span class="t" contenteditable="true">Model Zoo (XGB / LGBM / CatBoost)</span></div>
+                    <div class="node" style="--step:#6B2FB3;"><span class="n">05</span><span class="t" contenteditable="true">Tuning (Optuna)</span></div>
+                    <div class="node" style="--step:#D81E3F;"><span class="n">06</span><span class="t" contenteditable="true">Tangani Imbalance</span></div>
+                    <div class="node" style="--step:#6B2FB3;"><span class="n">07</span><span class="t" contenteditable="true">OOF Stacking</span></div>
+                    <div class="node" style="--step:#C6900F;"><span class="n">08</span><span class="t" contenteditable="true">Blend</span></div>
+                    <div class="node" style="--step:#C6900F;"><span class="n">09</span><span class="t" contenteditable="true">Submit</span></div>
                 </div>
+                <p class="lede dim reveal r3" style="margin-top:40px;">Setiap langkah mewarisi warna sesi asalnya — empat pilar merangkai jadi satu alur juara.</p>
             </div>
         </section>
 
-        <!-- Slide 48: Checklist anti-leakage + habits -->
-        <section class="slide">
+        <!-- Slide 48: Checklist — versus, anti-leakage vs top-1% habits -->
+        <section class="slide s-sota">
             <div class="frame">
-                <div class="topbar reveal r1">
+                <div class="hdr-corner reveal r1">
+                    <span class="tag">PLAYBOOK · 02</span>
                     <h2 contenteditable="true">Checklist Anti-Leakage &amp; Kebiasaan Top 1%</h2>
-                    <span class="lab-tag">PLAYBOOK · 02</span>
                 </div>
-                <div class="compare-grid reveal r2" style="height:auto;">
-                    <div class="compare-col">
-                        <span class="tag">ANTI-LEAKAGE</span>
-                        <ul style="margin-top:14px;">
+                <div class="duel two reveal r2" style="height:auto; margin-top:20px;">
+                    <div class="pane">
+                        <span class="p-tag">ANTI-LEAKAGE</span>
+                        <ul class="checklist" style="margin-top:20px;">
                             <li contenteditable="true">Fit encoder / scaler HANYA di data train.</li>
                             <li contenteditable="true">Target encoding &amp; SMOTE selalu dilakukan di dalam fold.</li>
                             <li contenteditable="true">Validasi lokal meniru cara leaderboard membagi data.</li>
                         </ul>
                     </div>
-                    <div class="compare-col">
-                        <span class="tag">KEBIASAAN TOP 1%</span>
-                        <ul style="margin-top:14px;">
+                    <div class="pane">
+                        <span class="p-tag">KEBIASAAN TOP 1%</span>
+                        <ul class="checklist" style="margin-top:20px;">
                             <li contenteditable="true">Percaya CV lokal, bukan leaderboard publik.</li>
                             <li contenteditable="true">Seed averaging — latih ulang beberapa seed, rata-ratakan.</li>
                             <li contenteditable="true">Catat setiap eksperimen (experiment tracking).</li>
@@ -1381,17 +1859,24 @@ p.lede{ font-family:var(--font-body); font-size:var(--fs-body-lede); line-height
             </div>
         </section>
 
-        <!-- Slide 49: Penutup -->
-        <section class="slide slide--colophon">
-            <div class="pixel-glitch left"><div class="pg" style="width:100%"></div><div class="pg" style="width:58%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:74%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:46%"></div><div class="pg" style="width:100%"></div><div class="pg" style="width:64%"></div></div>
+        <!-- Slide 49: Penutup / Colophon — spectrum bookend -->
+        <section class="slide s-sota slide--colophon">
             <div class="frame">
                 <p class="kicker reveal r1" style="margin-left:auto;">Penutup</p>
                 <h2 class="close-title reveal r2" contenteditable="true">Terima Kasih</h2>
                 <p class="lede reveal r3" style="margin-top:30px; max-width:1000px;" contenteditable="true">Feature Engineering · Ensemble Learning · Cross-Validation · Imbalanced Data — empat pilar, satu playbook.</p>
-                <p class="ed-callout reveal r4" style="margin-top:56px;" contenteditable="true">Pertanyaan &amp; Diskusi</p>
+                <p class="ed-callout reveal r4" style="margin-top:48px; color:var(--accent);" contenteditable="true">Pertanyaan &amp; Diskusi</p>
+                <div class="spectrum-row reveal r4" style="margin-top:56px; margin-left:auto; max-width:900px;" aria-hidden="true">
+                    <span class="band" style="background:#EE5A24"></span>
+                    <span class="band" style="background:#1F8A4C"></span>
+                    <span class="band" style="background:#6B2FB3"></span>
+                    <span class="band" style="background:#D81E3F"></span>
+                    <span class="band" style="background:#C6900F"></span>
+                </div>
             </div>
         </section>
 
+        <!-- SLIDES_ANCHOR -->
     </main>
 </div>
 
@@ -1494,6 +1979,7 @@ class SlidePresentation{
 
     toggleEditMode(){
         this.editMode=!this.editMode;
+        this.stage.classList.toggle('editing', this.editMode);
         document.getElementById('editToggle').classList.toggle('active', this.editMode);
         document.getElementById('saveBar').classList.toggle('show', this.editMode);
     }
