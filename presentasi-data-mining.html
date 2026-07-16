@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menemukan Pola dalam Data — Clustering, Asosiasi & Evaluasi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   DECK: "MENEMUKAN POLA DALAM DATA"  —  DESIGN SYSTEM "CLUSTER LAB"
+   --------------------------------------------------------------------------
+   A light, scientific, data-viz-native teaching deck. Warm graph-paper
+   canvas + ink type, with three "cluster" spot colours (cobalt / coral /
+   teal) that double as the accent for the three chapters:
+       Bab 01 Clustering      -> cobalt  (--c1)
+       Bab 02 Analisis Asosiasi -> coral (--c2)
+       Bab 03 Evaluasi Model  -> teal    (--c3)
+   Typography: Bricolage Grotesque (display) + Hanken Grotesk (body) +
+   Space Mono (labels / formulas). Zero rounded corners; hairline rules and
+   dotted "cluster" motifs are the decorative vocabulary.
+
+   HOW TO RE-THEME: change the tokens in :root below. Every colour, accent,
+   and type size flows from there.
+   ========================================================================== */
+:root{
+  /* --- surface + ink --- */
+  --paper:#F3F0E7;
+  --paper-2:#ECE8DB;
+  --line:rgba(20,21,26,.06);
+  --ink:#15161B;
+  --ink-soft:#5c5e69;
+  --ink-faint:rgba(21,22,27,.14);
+
+  /* --- three cluster spot colours --- */
+  --c1:#2340E8;   /* cobalt  — Clustering */
+  --c2:#E4472C;   /* coral   — Asosiasi   */
+  --c3:#0E8C7E;   /* teal    — Evaluasi   */
+
+  /* --accent is re-pointed per chapter via .sec-* classes below */
+  --accent:var(--c1);
+
+  /* --- stage letterbox --- */
+  --stage-bg:#0d0d0f;
+  --slide-bg:var(--paper);
+
+  /* --- fonts --- */
+  --f-display:'Bricolage Grotesque', sans-serif;
+  --f-body:'Hanken Grotesk', sans-serif;
+  --f-mono:'Space Mono', ui-monospace, monospace;
+
+  /* --- type scale (authored at 1920x1080) --- */
+  --fs-hero:150px;
+  --fs-h2:74px;
+  --fs-lead:34px;
+  --fs-body:27px;
+  --fs-small:21px;
+
+  /* --- motion --- */
+  --ease:cubic-bezier(.16,1,.3,1);
+  --dur:.7s;
+}
+
+/* per-chapter accent re-point */
+.sec-c{--accent:var(--c1);}
+.sec-a{--accent:var(--c2);}
+.sec-e{--accent:var(--c3);}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+/* ===========================================================================
+   FIXED 16:9 STAGE — MANDATORY BASE (from viewport-base.css, verbatim)
+   =========================================================================== */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000);}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg,#000);}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;
+  transform-origin:0 0;background:var(--slide-bg,#fff);}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;
+  visibility:hidden;opacity:0;pointer-events:none;background:var(--slide-bg,#fff);
+  transition:opacity .5s var(--ease);}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1;}
+img,video,canvas,svg{max-width:100%;max-height:100%;}
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000;}
+@media print{
+  html,body{width:1920px;height:auto;overflow:visible;background:#fff;}
+  .deck-viewport{position:static;overflow:visible;background:#fff;}
+  .deck-stage{position:static;width:auto;height:auto;transform:none!important;background:none;}
+  .slide{position:relative;display:block!important;visibility:visible!important;opacity:1!important;
+    pointer-events:auto!important;width:1920px;height:1080px;break-after:page;page-break-after:always;}
+  .slide:last-child{break-after:auto;page-break-after:auto;}
+  .deck-controls{display:none!important;}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important;}
+}
+
+/* ===========================================================================
+   SLIDE SHELL: graph paper, safe-area, chrome (header/footer)
+   =========================================================================== */
+.slide{background:var(--paper);color:var(--ink);font-family:var(--f-body);}
+.s{position:absolute;inset:0;}
+/* graph-paper grid on every slide */
+.s::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),
+                   linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:50px 50px;}
+/* injected chrome (see JS) */
+.hd{position:absolute;left:120px;right:120px;top:58px;display:flex;justify-content:space-between;
+  align-items:center;font-family:var(--f-mono);font-size:var(--fs-small);letter-spacing:.06em;
+  color:var(--ink-soft);z-index:4;}
+.hd .kick{display:flex;align-items:center;gap:16px;text-transform:uppercase;letter-spacing:.28em;
+  color:var(--accent);font-weight:700;}
+.hd .kick i{display:block;width:46px;height:3px;background:var(--accent);}
+.hd .idx{color:var(--ink-soft);}
+.ft{position:absolute;left:120px;right:120px;bottom:52px;display:flex;justify-content:space-between;
+  align-items:center;font-family:var(--f-mono);font-size:16px;letter-spacing:.08em;
+  color:var(--ink-soft);text-transform:uppercase;z-index:4;}
+/* content safe area */
+.c{position:absolute;left:120px;right:120px;top:150px;bottom:132px;z-index:3;}
+
+/* ===========================================================================
+   TYPOGRAPHY PRIMITIVES
+   =========================================================================== */
+.eyebrow{font-family:var(--f-mono);font-size:var(--fs-small);letter-spacing:.3em;
+  text-transform:uppercase;color:var(--accent);font-weight:700;display:flex;align-items:center;gap:16px;}
+.eyebrow i{display:block;width:52px;height:3px;background:var(--accent);}
+h2.t{font-family:var(--f-display);font-weight:700;font-size:var(--fs-h2);line-height:1.0;
+  letter-spacing:-.02em;color:var(--ink);}
+h2.t em{font-style:normal;color:var(--accent);}
+.lead{font-family:var(--f-body);font-size:var(--fs-lead);line-height:1.42;color:#2c2d33;font-weight:400;}
+.lead b{font-weight:600;color:var(--ink);}
+.body{font-size:var(--fs-body);line-height:1.5;color:#2c2d33;}
+.mono{font-family:var(--f-mono);}
+.hl{color:var(--accent);font-weight:600;}
+
+/* bordered mono tag */
+.tag{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:18px;
+  font-weight:700;letter-spacing:.04em;color:var(--accent);border:2px solid var(--accent);
+  padding:8px 16px;background:var(--paper);text-transform:uppercase;}
+.tag.solid{background:var(--accent);color:var(--paper);}
+
+/* bullet list with cluster-dot markers */
+ul.dots{list-style:none;display:flex;flex-direction:column;gap:20px;}
+ul.dots li{position:relative;padding-left:44px;font-size:var(--fs-body);line-height:1.44;color:#2c2d33;}
+ul.dots li::before{content:"";position:absolute;left:8px;top:.55em;width:16px;height:16px;
+  border-radius:50%;background:var(--accent);}
+ul.dots li b{color:var(--ink);font-weight:600;}
+
+/* hairline card, sharp corners, accent top bar */
+.card{position:relative;border:1.6px solid var(--ink);background:var(--paper);padding:34px 34px 30px;}
+.card .bar{position:absolute;left:0;top:0;right:0;height:7px;background:var(--accent);}
+.card h3{font-family:var(--f-display);font-weight:700;font-size:30px;color:var(--ink);margin-bottom:12px;
+  letter-spacing:-.01em;}
+.card p{font-size:23px;line-height:1.45;color:#3a3b42;}
+.card .num{font-family:var(--f-mono);font-weight:700;font-size:22px;color:var(--accent);}
+
+/* fraction + formula */
+.formula{font-family:var(--f-mono);font-size:40px;color:var(--ink);display:inline-flex;
+  align-items:center;flex-wrap:wrap;gap:.2em;line-height:1;}
+.frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;margin:0 .12em;}
+.frac .num{padding:0 .5em .12em;}
+.frac .den{padding:.14em .5em 0;border-top:2.5px solid currentColor;}
+.formula .op{color:var(--ink-soft);}
+sub{font-size:.62em;}
+
+/* data table */
+.tbl{width:100%;border-collapse:collapse;font-family:var(--f-body);font-size:25px;}
+.tbl th,.tbl td{border-bottom:1.5px solid var(--ink-faint);padding:15px 18px;text-align:left;color:#2c2d33;}
+.tbl th{font-family:var(--f-mono);font-size:16px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink-soft);font-weight:700;border-bottom:2px solid var(--ink);}
+.tbl tr td:first-child{font-weight:600;color:var(--ink);}
+.tbl .em{color:var(--accent);font-weight:700;}
+
+/* numbered steps */
+ol.steps{list-style:none;display:flex;flex-direction:column;gap:20px;counter-reset:st;}
+ol.steps li{display:flex;gap:24px;align-items:flex-start;}
+ol.steps li .n{flex:none;width:54px;height:54px;display:grid;place-items:center;font-family:var(--f-mono);
+  font-weight:700;font-size:24px;color:var(--accent);border:2.5px solid var(--accent);background:var(--paper);}
+ol.steps li .tx{font-size:26px;line-height:1.4;color:#2c2d33;padding-top:9px;}
+ol.steps li .tx b{color:var(--ink);font-weight:600;}
+
+/* ===========================================================================
+   REVEAL ANIMATIONS  (trigger on .slide.visible)
+   =========================================================================== */
+.reveal{opacity:0;transform:translateY(28px);
+  transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease);}
+.slide.visible .reveal{opacity:1;transform:none;}
+.reveal.rx{transform:translateX(-36px);}
+.slide.visible .reveal.rx{transform:none;}
+.d1{transition-delay:.08s;} .d2{transition-delay:.18s;} .d3{transition-delay:.28s;}
+.d4{transition-delay:.38s;} .d5{transition-delay:.48s;} .d6{transition-delay:.58s;}
+.d7{transition-delay:.68s;} .d8{transition-delay:.78s;}
+
+/* ===========================================================================
+   SLIDE 1 — TITLE (hero + live cluster scatter)
+   =========================================================================== */
+.reg{position:absolute;width:28px;height:28px;border:3px solid var(--ink);opacity:.5;z-index:2;}
+.reg.tl{left:64px;top:64px;border-right:0;border-bottom:0;}
+.reg.br{right:64px;bottom:64px;border-left:0;border-top:0;}
+.title-wrap{position:absolute;left:120px;top:300px;width:1000px;z-index:3;}
+.title-wrap h1{font-family:var(--f-display);font-weight:800;font-size:var(--fs-hero);line-height:.92;
+  letter-spacing:-.03em;color:var(--ink);margin-top:34px;}
+.title-wrap h1 em{font-style:normal;color:var(--c1);}
+.title-wrap .sub{font-family:var(--f-mono);font-size:30px;color:var(--ink);margin-top:44px;letter-spacing:.01em;}
+.title-wrap .meta{display:flex;align-items:center;gap:22px;font-family:var(--f-mono);font-size:20px;
+  color:var(--ink-soft);margin-top:70px;}
+.title-wrap .meta .sep{width:10px;height:10px;border-radius:50%;background:var(--c2);}
+.plot{position:absolute;left:1090px;top:210px;width:700px;height:700px;z-index:2;}
+.plot .axis{position:absolute;background:rgba(20,21,26,.3);}
+.plot .axis.y{left:0;top:0;width:2px;height:100%;}
+.plot .axis.x{left:0;bottom:0;height:2px;width:100%;}
+.plot .axl{position:absolute;font-family:var(--f-mono);font-size:20px;color:var(--ink-soft);}
+.plot .axl.x{right:-6px;bottom:-42px;} .plot .axl.y{left:-40px;top:-6px;}
+.plot .ktag{position:absolute;right:0;top:-56px;font-family:var(--f-mono);font-weight:700;font-size:24px;
+  color:var(--c1);border:2.5px solid var(--c1);padding:6px 16px;background:var(--paper);}
+.blob{position:absolute;border-radius:50%;background:color-mix(in srgb,var(--dc) 9%,transparent);
+  border:2px dashed color-mix(in srgb,var(--dc) 40%,transparent);transform:scale(.6);opacity:0;
+  animation:blobin .8s var(--ease) forwards;}
+.dot{position:absolute;border-radius:50%;background:var(--dc);width:22px;height:22px;
+  transform:translate(-50%,-50%) scale(.2);opacity:0;
+  animation:pop .55s cubic-bezier(.2,.8,.3,1.35) forwards;}
+.cen{position:absolute;width:46px;height:46px;border-radius:50%;background:var(--paper);
+  border:5px solid var(--dc);transform:translate(-50%,-50%) scale(0);
+  animation:pop .6s cubic-bezier(.2,.8,.3,1.4) forwards;
+  box-shadow:0 0 0 9px color-mix(in srgb,var(--dc) 12%,transparent);}
+.cen::before,.cen::after{content:"";position:absolute;background:var(--dc);}
+.cen::before{left:50%;top:20%;bottom:20%;width:2.5px;transform:translateX(-50%);}
+.cen::after{top:50%;left:20%;right:20%;height:2.5px;transform:translateY(-50%);}
+.plotnote{position:absolute;left:1090px;top:930px;font-family:var(--f-mono);font-size:19px;
+  color:var(--ink-soft);z-index:3;}
+.plotnote b{color:var(--c3);font-weight:700;}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.2);}60%{opacity:1;}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1);}}
+@keyframes blobin{to{opacity:1;transform:scale(1);}}
+
+/* ===========================================================================
+   SECTION DIVIDERS
+   =========================================================================== */
+.divider .ghost{position:absolute;right:60px;top:120px;font-family:var(--f-display);font-weight:800;
+  font-size:660px;line-height:.8;color:var(--accent);opacity:.1;z-index:1;letter-spacing:-.04em;}
+.divider .dwrap{position:absolute;left:120px;bottom:230px;z-index:3;}
+.divider .dnum{font-family:var(--f-mono);font-weight:700;font-size:26px;letter-spacing:.3em;color:var(--accent);}
+.divider .dtitle{font-family:var(--f-display);font-weight:800;font-size:150px;line-height:.94;
+  letter-spacing:-.03em;color:var(--ink);margin-top:20px;}
+.divider .dsub{font-size:34px;color:#3a3b42;margin-top:26px;max-width:900px;line-height:1.4;}
+.divider .drule{position:absolute;left:120px;bottom:200px;width:0;height:5px;background:var(--accent);z-index:3;}
+.slide.visible .divider .drule{width:520px;transition:width 1s var(--ease) .3s;}
+/* small static cluster motif on dividers */
+.dmotif{position:absolute;left:120px;top:150px;width:220px;height:150px;z-index:2;}
+.dmotif span{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--accent);opacity:.85;}
+
+/* ===========================================================================
+   LAYOUT UTILITIES
+   =========================================================================== */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;height:100%;align-items:center;}
+.split.top{align-items:start;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:34px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;}
+.rows{display:flex;flex-direction:column;gap:0;}
+.stack{display:flex;flex-direction:column;gap:30px;height:100%;justify-content:center;}
+.center{display:flex;flex-direction:column;justify-content:center;height:100%;}
+.head-row{display:flex;flex-direction:column;gap:20px;margin-bottom:34px;}
+
+/* agenda rows */
+.arow{display:grid;grid-template-columns:230px 1fr 120px;gap:28px;align-items:center;
+  padding:24px 8px;border-bottom:1.5px solid var(--ink-faint);}
+.arow:first-child{border-top:1.5px solid var(--ink-faint);}
+.arow .time{font-family:var(--f-mono);font-size:24px;font-weight:700;color:var(--ink);}
+.arow .act{font-family:var(--f-display);font-size:30px;font-weight:600;color:var(--ink);display:flex;
+  align-items:center;gap:18px;}
+.arow .act .chip{width:16px;height:16px;border-radius:50%;background:var(--cc,var(--ink-soft));flex:none;}
+.arow .act small{display:block;font-family:var(--f-body);font-size:19px;font-weight:400;color:var(--ink-soft);
+  margin-top:4px;letter-spacing:0;}
+.arow .dur{font-family:var(--f-mono);font-size:20px;color:var(--ink-soft);text-align:right;}
+
+/* comparison panels (framing) */
+.panel{border:2px solid var(--ink);padding:40px;height:100%;display:flex;flex-direction:column;gap:20px;position:relative;}
+.panel.hot{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--paper));}
+.panel .plabel{font-family:var(--f-mono);font-size:19px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);}
+.panel.hot .plabel{color:var(--accent);}
+.panel h3{font-family:var(--f-display);font-weight:700;font-size:46px;color:var(--ink);letter-spacing:-.02em;}
+.panel p{font-size:25px;line-height:1.45;color:#3a3b42;}
+.panel .eg{font-family:var(--f-mono);font-size:20px;color:var(--ink-soft);margin-top:auto;padding-top:14px;
+  border-top:1.5px solid var(--ink-faint);}
+
+/* metric card */
+.metric{position:relative;border:1.6px solid var(--ink);background:var(--paper);padding:30px;display:flex;
+  flex-direction:column;gap:16px;}
+.metric .bar{position:absolute;left:0;top:0;right:0;height:7px;background:var(--accent);}
+.metric h3{font-family:var(--f-display);font-weight:700;font-size:32px;color:var(--accent);}
+.metric .desc{font-size:22px;line-height:1.4;color:#3a3b42;}
+.metric .fm{font-family:var(--f-mono);font-size:23px;color:var(--ink);margin-top:auto;padding-top:16px;
+  border-top:1.5px dashed var(--ink-faint);}
+
+/* callout / exercise */
+.exercise{position:absolute;inset:120px;border:3px solid var(--accent);display:flex;flex-direction:column;
+  justify-content:center;padding:0 110px;background:color-mix(in srgb,var(--accent) 5%,var(--paper));z-index:3;}
+.exercise .xl{font-family:var(--f-mono);font-weight:700;font-size:24px;letter-spacing:.28em;
+  text-transform:uppercase;color:var(--accent);}
+.exercise h2{font-family:var(--f-display);font-weight:800;font-size:88px;line-height:.98;
+  letter-spacing:-.02em;color:var(--ink);margin:20px 0 34px;}
+.exercise p{font-size:34px;line-height:1.5;color:#2c2d33;max-width:1300px;}
+.exercise .q{color:var(--accent);font-weight:600;}
+.exercise .cluster-deco{position:absolute;right:90px;top:90px;display:flex;gap:14px;}
+.exercise .cluster-deco span{width:20px;height:20px;border-radius:50%;background:var(--accent);opacity:.8;}
+
+/* workflow pipeline */
+.pipe{display:flex;align-items:stretch;gap:0;height:100%;}
+.pnode{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  position:relative;padding:0 12px;text-align:center;}
+.pnode .pdot{width:70px;height:70px;border-radius:50%;border:3px solid var(--accent);display:grid;
+  place-items:center;font-family:var(--f-mono);font-weight:700;font-size:26px;color:var(--accent);background:var(--paper);}
+.pnode h4{font-family:var(--f-display);font-weight:700;font-size:27px;color:var(--ink);}
+.pnode p{font-size:19px;line-height:1.35;color:var(--ink-soft);}
+.pnode:not(:last-child)::after{content:"";position:absolute;right:-2px;top:35px;width:calc(100% - 70px);
+  height:2px;background:var(--ink-faint);z-index:-1;left:calc(50% + 45px);}
+.parrow{align-self:center;color:var(--accent);font-size:34px;flex:none;padding:0 4px;margin-top:-40px;}
+
+/* summary columns */
+.sumcol{border-top:6px solid var(--cc);padding-top:26px;display:flex;flex-direction:column;gap:16px;}
+.sumcol h3{font-family:var(--f-display);font-weight:700;font-size:30px;color:var(--cc);}
+.sumcol ul{list-style:none;display:flex;flex-direction:column;gap:12px;}
+.sumcol li{font-size:22px;line-height:1.4;color:#2c2d33;padding-left:24px;position:relative;}
+.sumcol li::before{content:"";position:absolute;left:0;top:.55em;width:11px;height:11px;border-radius:50%;background:var(--cc);}
+
+/* silhouette knife plot bars */
+.silplot{display:flex;flex-direction:column;gap:6px;width:100%;}
+.silplot .grp{display:flex;flex-direction:column;gap:5px;}
+.silplot .bar{height:15px;background:var(--cc);opacity:.9;}
+.silplot .glabel{font-family:var(--f-mono);font-size:16px;color:var(--ink-soft);margin:8px 0 2px;}
+
+/* mini before/after panels */
+.ba{border:1.6px solid var(--ink-faint);height:300px;position:relative;background:var(--paper);}
+.ba .lab{position:absolute;left:16px;top:14px;font-family:var(--f-mono);font-size:17px;color:var(--ink-soft);
+  text-transform:uppercase;letter-spacing:.14em;z-index:2;}
+.ba .pt{position:absolute;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);}
+
+/* ===========================================================================
+   HUD — progress bar + page counter + edit affordance (outside stage)
+   =========================================================================== */
+.hud{position:fixed;left:0;bottom:0;width:100%;height:5px;background:rgba(21,22,27,.07);z-index:1000;}
+.hud .bar{height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3));
+  transition:width .4s var(--ease);}
+.counter{position:fixed;right:24px;bottom:22px;font-family:var(--f-mono);font-size:15px;letter-spacing:.1em;
+  color:rgba(21,22,27,.5);z-index:1000;}
+.navhint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);font-family:var(--f-mono);
+  font-size:14px;letter-spacing:.14em;color:rgba(21,22,27,.38);z-index:1000;text-transform:uppercase;
+  transition:opacity .6s ease;}
+.edit-hotzone{position:fixed;top:0;left:0;width:80px;height:80px;z-index:10000;cursor:pointer;}
+.edit-toggle{position:fixed;top:18px;left:18px;width:52px;height:52px;border:none;background:var(--ink);
+  color:var(--paper);font-size:22px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s;
+  z-index:10001;display:grid;place-items:center;}
+.edit-toggle.show,.edit-toggle.active{opacity:1;pointer-events:auto;}
+.edit-toggle.active{background:var(--c2);}
+body.editing [contenteditable]{outline:2px dashed var(--c1);outline-offset:4px;cursor:text;}
+.toast{position:fixed;left:50%;top:26px;transform:translateX(-50%) translateY(-80px);background:var(--ink);
+  color:var(--paper);font-family:var(--f-mono);font-size:16px;padding:12px 22px;z-index:10002;
+  transition:transform .4s var(--ease);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage" data-build="20260717a">
+
+  <!-- ============================================================ SLIDE 1 · TITLE -->
+  <section class="slide title-slide active sec-c">
+    <div class="s">
+      <div class="reg tl"></div><div class="reg br"></div>
+      <div class="title-wrap">
+        <div class="eyebrow reveal d1"><i></i>Materi · Data Mining</div>
+        <h1 class="reveal d2">Menemukan<br><em>Pola</em> dalam Data</h1>
+        <div class="sub reveal d3">Clustering &nbsp;·&nbsp; Analisis Asosiasi &nbsp;·&nbsp; Evaluasi Model</div>
+        <div class="meta reveal d4"><span>Sabtu, 18 Juli 2026</span><span class="sep"></span><span>Unsupervised Learning</span></div>
+      </div>
+      <div class="plot" id="heroPlot">
+        <div class="axis y"></div><div class="axis x"></div>
+        <span class="axl x">x&#8321;</span><span class="axl y">x&#8322;</span>
+        <div class="ktag">k = 3</div>
+      </div>
+      <div class="plotnote reveal d6">titik tak berlabel &rarr; <b>dikelompokkan otomatis</b></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ SLIDE 2 · AGENDA -->
+  <section class="slide sec-c" data-sec="Agenda" data-foot="Sabtu · 18 Juli 2026">
+    <div class="s"><div class="c">
+      <div class="head-row">
+        <div class="eyebrow reveal d1"><i></i>Rundown Sesi</div>
+        <h2 class="t reveal d2">Agenda Hari Ini</h2>
+      </div>
+      <div class="rows">
+        <div class="arow reveal d2"><div class="time">10.00–10.15</div>
+          <div class="act"><span class="chip"></span><div>Pembukaan<small>MC membuka acara</small></div></div>
+          <div class="dur">15 mnt</div></div>
+        <div class="arow reveal d3"><div class="time">10.15–11.00</div>
+          <div class="act"><span class="chip" style="--cc:var(--c1)"></span><div>Konsep Clustering<small>Unsupervised learning · K-Means · DBSCAN</small></div></div>
+          <div class="dur">45 mnt</div></div>
+        <div class="arow reveal d4"><div class="time">11.00–11.40</div>
+          <div class="act"><span class="chip" style="--cc:var(--c2)"></span><div>Analisis Asosiasi<small>Apriori · Market Basket Analysis</small></div></div>
+          <div class="dur">40 mnt</div></div>
+        <div class="arow reveal d5"><div class="time">11.40–12.20</div>
+          <div class="act"><span class="chip" style="--cc:var(--c3)"></span><div>Evaluasi Model<small>Perhitungan Silhouette Score</small></div></div>
+          <div class="dur">40 mnt</div></div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 3 · FRAMING -->
+  <section class="slide sec-c" data-sec="Pengantar" data-foot="Supervised vs Unsupervised">
+    <div class="s"><div class="c">
+      <div class="head-row">
+        <div class="eyebrow reveal d1"><i></i>Konteks</div>
+        <h2 class="t reveal d2">Dua Cara Mesin Belajar</h2>
+      </div>
+      <div class="split top" style="height:auto;margin-top:8px;">
+        <div class="panel reveal d3">
+          <div class="plabel">Supervised</div>
+          <h3>Ada Label</h3>
+          <p>Data sudah punya jawaban. Mesin belajar memetakan input &rarr; label. Tugas: <b>klasifikasi</b> &amp; <b>regresi</b>.</p>
+          <div class="eg">contoh: "ini kucing", "ini anjing"</div>
+        </div>
+        <div class="panel hot reveal d4">
+          <div class="plabel">Unsupervised — fokus hari ini</div>
+          <h3>Tanpa Label</h3>
+          <p>Tidak ada jawaban. Mesin <b>menemukan struktur sendiri</b> dari data: kelompok, pola, keterkaitan.</p>
+          <div class="eg">contoh: "temukan segmen pelanggan yang mirip"</div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 4 · 3 QUESTIONS -->
+  <section class="slide sec-c" data-sec="Peta Materi" data-foot="Tiga alat">
+    <div class="s"><div class="c">
+      <div class="head-row">
+        <div class="eyebrow reveal d1"><i></i>Alur Materi</div>
+        <h2 class="t reveal d2">Tiga Pertanyaan, Tiga Alat</h2>
+      </div>
+      <div class="grid3" style="margin-top:14px;">
+        <div class="card reveal d3 sec-c"><div class="bar"></div>
+          <div class="num">01</div><h3>Clustering</h3>
+          <p>Bagaimana mengelompokkan data yang <b>mirip</b> menjadi grup?</p></div>
+        <div class="card reveal d4 sec-a"><div class="bar"></div>
+          <div class="num">02</div><h3>Analisis Asosiasi</h3>
+          <p>Item apa yang sering <b>muncul bersamaan</b> dalam transaksi?</p></div>
+        <div class="card reveal d5 sec-e"><div class="bar"></div>
+          <div class="num">03</div><h3>Evaluasi</h3>
+          <p>Seberapa <b>bagus</b> pola yang berhasil ditemukan?</p></div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 5 · DIVIDER 01 -->
+  <section class="slide sec-c divider" data-bare>
+    <div class="s">
+      <div class="dmotif" id="motif1"></div>
+      <div class="ghost">01</div>
+      <div class="dwrap reveal rx d2">
+        <div class="dnum">BAB 01</div>
+        <div class="dtitle">Clustering</div>
+        <div class="dsub">Mengelompokkan data tanpa label berdasarkan kemiripan.</div>
+      </div>
+      <div class="drule"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ SLIDE 6 · APA ITU CLUSTERING -->
+  <section class="slide sec-c" data-sec="01 · Clustering" data-foot="Definisi">
+    <div class="s"><div class="c">
+      <div class="split">
+        <div class="stack">
+          <div class="eyebrow reveal d1"><i></i>Definisi</div>
+          <h2 class="t reveal d2">Apa itu <em>Clustering</em>?</h2>
+          <p class="lead reveal d3">Mengelompokkan objek sehingga anggota <b>satu grup semirip mungkin</b>, dan <b>antar-grup seberbeda mungkin</b>.</p>
+          <ul class="dots reveal d4" style="margin-top:6px;">
+            <li>Bekerja <b>tanpa label</b> — murni dari data.</li>
+            <li>Dasar pengelompokan: <b>kemiripan / jarak</b>.</li>
+            <li>Jumlah &amp; bentuk grup <b>ditemukan dari data</b>.</li>
+          </ul>
+        </div>
+        <div class="grid2 reveal d4" style="align-content:center;gap:26px;">
+          <div class="ba" id="baBefore"><span class="lab">sebelum</span></div>
+          <div class="ba" id="baAfter"><span class="lab">sesudah</span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 7 · USE CASES -->
+  <section class="slide sec-c" data-sec="01 · Clustering" data-foot="Penggunaan">
+    <div class="s"><div class="c">
+      <div class="head-row">
+        <div class="eyebrow reveal d1"><i></i>Di Dunia Nyata</div>
+        <h2 class="t reveal d2">Untuk Apa Clustering?</h2>
+      </div>
+      <div class="grid4" style="margin-top:14px;">
+        <div class="card reveal d3"><div class="bar"></div><h3>Segmentasi Pelanggan</h3><p>Kelompokkan pembeli berdasarkan perilaku untuk penawaran yang tepat.</p></div>
+        <div class="card reveal d4"><div class="bar"></div><h3>Deteksi Anomali</h3><p>Titik yang tak masuk kelompok mana pun = kandidat penipuan / error.</p></div>
+        <div class="card reveal d5"><div class="bar"></div><h3>Pengelompokan Dokumen</h3><p>Susun ribuan artikel menjadi topik yang koheren secara otomatis.</p></div>
+        <div class="card reveal d6"><div class="bar"></div><h3>Kompresi Warna</h3><p>Ringkas jutaan warna gambar menjadi sedikit warna representatif.</p></div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 8 · DISTANCE -->
+  <section class="slide sec-c" data-sec="01 · Clustering" data-foot="Ukuran kemiripan">
+    <div class="s"><div class="c">
+      <div class="split">
+        <div class="stack">
+          <div class="eyebrow reveal d1"><i></i>Fondasi</div>
+          <h2 class="t reveal d2">Kunci: Ukuran <em>Kemiripan</em></h2>
+          <p class="lead reveal d3">"Mirip" diterjemahkan jadi angka: <b>jarak kecil = mirip</b>. Yang paling umum, jarak <b>Euclidean</b>.</p>
+          <ul class="dots reveal d5" style="margin-top:8px;">
+            <li><b>Skala fitur berpengaruh</b> &rarr; normalisasi / standarisasi dulu.</li>
+            <li>Alternatif: <b>Manhattan</b>, <b>Cosine</b> (untuk teks / arah).</li>
+          </ul>
+        </div>
+        <div class="center reveal d4">
+          <div style="border:2px solid var(--ink);padding:56px 48px;background:var(--paper);">
+            <div class="mono" style="font-size:20px;color:var(--ink-soft);letter-spacing:.14em;text-transform:uppercase;margin-bottom:28px;">Jarak Euclidean</div>
+            <div class="formula" style="font-size:44px;">
+              d(p,q) <span class="op">=</span> &radic;<span style="border-top:2.5px solid var(--ink);padding:6px 4px 0;margin-left:-4px;">&sum;(p<sub>i</sub> &minus; q<sub>i</sub>)&sup2;</span>
+            </div>
+            <div class="mono" style="font-size:19px;color:var(--ink-soft);margin-top:30px;line-height:1.5;">
+              selisih tiap fitur &rarr; kuadratkan &rarr;<br>jumlahkan &rarr; akar.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 9 · K-MEANS IDEA -->
+  <section class="slide sec-c" data-sec="01 · Clustering" data-foot="K-Means">
+    <div class="s"><div class="c">
+      <div class="split">
+        <div class="stack">
+          <div class="eyebrow reveal d1"><i></i>Algoritma #1</div>
+          <h2 class="t reveal d2"><em>K-Means</em> — Ide Inti</h2>
+          <p class="lead reveal d3">Wakili tiap cluster dengan satu <b>titik pusat (centroid)</b>. Data ikut centroid <b>terdekat</b>; centroid lalu <b>digeser</b> ke rata-rata anggotanya. Ulangi.</p>
+          <div class="reveal d4" style="margin-top:10px;"><span class="tag">k = jumlah cluster · kita tentukan di awal</span></div>
+        </div>
+        <div class="center reveal d4">
+          <svg viewBox="0 0 520 460" style="width:100%;height:auto;overflow:visible;">
+            <!-- axes -->
+            <line x1="30" y1="20" x2="30" y2="430" stroke="rgba(20,21,26,.28)" stroke-width="2"/>
+            <line x1="30" y1="430" x2="500" y2="430" stroke="rgba(20,21,26,.28)" stroke-width="2"/>
+            <!-- cluster A points -->
+            <g fill="var(--c1)">
+              <circle cx="120" cy="140" r="9"/><circle cx="160" cy="110" r="9"/><circle cx="105" cy="185" r="9"/>
+              <circle cx="175" cy="170" r="9"/><circle cx="140" cy="215" r="9"/>
+            </g>
+            <!-- cluster B points -->
+            <g fill="var(--c2)">
+              <circle cx="360" cy="150" r="9"/><circle cx="410" cy="130" r="9"/><circle cx="390" cy="205" r="9"/>
+              <circle cx="345" cy="210" r="9"/><circle cx="430" cy="185" r="9"/>
+            </g>
+            <!-- cluster C points -->
+            <g fill="var(--c3)">
+              <circle cx="230" cy="330" r="9"/><circle cx="285" cy="300" r="9"/><circle cx="255" cy="380" r="9"/>
+              <circle cx="315" cy="360" r="9"/><circle cx="200" cy="365" r="9"/>
+            </g>
+            <!-- centroids -->
+            <g stroke-width="4" fill="var(--paper)">
+              <circle cx="140" cy="164" r="16" stroke="var(--c1)"/>
+              <circle cx="387" cy="176" r="16" stroke="var(--c2)"/>
+              <circle cx="257" cy="347" r="16" stroke="var(--c3)"/>
+            </g>
+            <g stroke="var(--ink)" stroke-width="2">
+              <path d="M132 164h16M140 156v16"/><path d="M379 176h16M387 168v16"/><path d="M249 347h16M257 339v16"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 10 · K-MEANS STEPS -->
+  <section class="slide sec-c" data-sec="01 · Clustering" data-foot="K-Means · langkah">
+    <div class="s"><div class="c">
+      <div class="head-row">
+        <div class="eyebrow reveal d1"><i></i>K-Means</div>
+        <h2 class="t reveal d2">Empat Langkah yang Diulang</h2>
+      </div>
+      <ol class="steps" style="margin-top:6px;max-width:1400px;">
+        <li class="reveal d3"><span class="n">1</span><span class="tx"><b>Inisialisasi.</b> Pilih <b>k</b> centroid awal (mis. acak, atau k-means++).</span></li>
+        <li class="reveal d4"><span class="n">2</span><span class="tx"><b>Assign.</b> Setiap titik data bergabung ke centroid <b>terdekat</b>.</span></li>
+        <li class="reveal d5"><span class="n">3</span><span class="tx"><b>Update.</b> Pindahkan tiap centroid ke <b>rata-rata</b> posisi anggotanya.</span></li>
+        <li class="reveal d6"><span class="n">4</span><span class="tx"><b>Ulangi</b> langkah 2–3 sampai centroid <b>tidak berpindah lagi</b> (konvergen).</span></li>
+      </ol>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 11 · CHOOSING K (ELBOW) -->
+  <section class="slide sec-c" data-sec="01 · Clustering" data-foot="Memilih k">
+    <div class="s"><div class="c">
+      <div class="split">
+        <div class="stack">
+          <div class="eyebrow reveal d1"><i></i>Berapa Banyak Cluster?</div>
+          <h2 class="t reveal d2">Metode <em>Elbow</em></h2>
+          <p class="lead reveal d3">K-Means meminimalkan <b>WCSS / inertia</b> — total jarak² tiap titik ke centroidnya.</p>
+          <ul class="dots reveal d5">
+            <li>WCSS selalu turun saat <b>k</b> naik.</li>
+            <li>Cari titik <b>"siku"</b> — tambahan cluster tak lagi banyak menurunkan WCSS.</li>
+          </ul>
+        </div>
+        <div class="center reveal d4">
+          <svg viewBox="0 0 520 400" style="width:100%;height:auto;overflow:visible;">
+            <line x1="60" y1="30" x2="60" y2="350" stroke="rgba(20,21,26,.28)" stroke-width="2"/>
+            <line x1="60" y1="350" x2="500" y2="350" stroke="rgba(20,21,26,.28)" stroke-width="2"/>
+            <text x="30" y="40" font-family="Space Mono" font-size="16" fill="#5c5e69">WCSS</text>
+            <text x="470" y="385" font-family="Space Mono" font-size="16" fill="#5c5e69">k</text>
+            <polyline points="90,70 160,150 230,240 300,285 370,305 440,318" fill="none" stroke="var(--c1)" stroke-width="4"/>
+            <g fill="var(--c1)"><circle cx="90" cy="70" r="7"/><circle cx="160" cy="150" r="7"/><circle cx="230" cy="240" r="7"/><circle cx="300" cy="285" r="7"/><circle cx="370" cy="305" r="7"/><circle cx="440" cy="318" r="7"/></g>
+            <!-- elbow marker at k=3 -->
+            <circle cx="230" cy="240" r="18" fill="none" stroke="var(--c2)" stroke-width="3" stroke-dasharray="4 4"/>
+            <text x="250" y="215" font-family="Space Mono" font-weight="700" font-size="20" fill="var(--c2)">siku &rarr; k=3</text>
+          </svg>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 12 · K-MEANS LIMITS -->
+  <section class="slide sec-c" data-sec="01 · Clustering" data-foot="Keterbatasan">
+    <div class="s"><div class="c">
+      <div class="head-row">
+        <div class="eyebrow reveal d1"><i></i>Sadari Batasnya</div>
+        <h2 class="t reveal d2">Keterbatasan K-Means</h2>
+      </div>
+      <div class="grid2" style="margin-top:14px;gap:30px;">
+        <ul class="dots reveal d3">
+          <li><b>Harus menentukan k</b> lebih dulu — padahal sering belum tahu.</li>
+          <li>Berasumsi cluster <b>bulat &amp; seukuran</b> — gagal pada bentuk memanjang.</li>
+        </ul>
+        <ul class="dots reveal d4">
+          <li><b>Sensitif outlier &amp; skala</b> fitur — wajib normalisasi.</li>
+          <li>Hasil <b>tergantung inisialisasi</b> — pakai <b>k-means++</b> &amp; banyak run.</li>
+        </ul>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 13 · DBSCAN IDEA -->
+  <section class="slide sec-c" data-sec="01 · Clustering" data-foot="DBSCAN">
+    <div class="s"><div class="c">
+      <div class="split">
+        <div class="stack">
+          <div class="eyebrow reveal d1"><i></i>Algoritma #2</div>
+          <h2 class="t reveal d2"><em>DBSCAN</em> — Berbasis Kepadatan</h2>
+          <p class="lead reveal d3">Cluster = <b>area padat</b> titik. Dua parameter: <b>eps</b> (radius tetangga) &amp; <b>MinPts</b> (minimal tetangga).</p>
+          <ul class="dots reveal d5">
+            <li><b>Core</b>: punya &ge; MinPts tetangga dalam eps.</li>
+            <li><b>Border</b>: di tepi, dekat core tapi kurang padat.</li>
+            <li><b>Noise</b>: sendirian &rarr; ditandai <b>outlier</b>.</li>
+          </ul>
+        </div>
+        <div class="center reveal d4">
+          <svg viewBox="0 0 520 440" style="width:100%;height:auto;overflow:visible;">
+            <!-- eps radius illustration -->
+            <circle cx="250" cy="230" r="70" fill="color-mix(in srgb, var(--c1) 8%, transparent)" stroke="var(--c1)" stroke-width="2" stroke-dasharray="6 6"/>
+            <text x="250" y="150" font-family="Space Mono" font-size="16" fill="var(--c1)" text-anchor="middle">eps</text>
+            <!-- core points (filled) -->
+            <g fill="var(--c1)">
+              <circle cx="250" cy="230" r="11"/><circle cx="210" cy="210" r="11"/><circle cx="290" cy="215" r="11"/>
+              <circle cx="230" cy="270" r="11"/><circle cx="285" cy="265" r="11"/><circle cx="255" cy="185" r="11"/>
+            </g>
+            <!-- border points (ring) -->
+            <g fill="var(--paper)" stroke="var(--c1)" stroke-width="4">
+              <circle cx="180" cy="255" r="10"/><circle cx="315" cy="200" r="10"/><circle cx="300" cy="300" r="10"/>
+            </g>
+            <!-- noise points (x) -->
+            <g stroke="var(--c2)" stroke-width="4">
+              <path d="M420 90l20 20M440 90l-20 20"/><path d="M110 120l20 20M130 120l-20 20"/><path d="M430 360l20 20M450 360l-20 20"/>
+            </g>
+            <!-- legend -->
+            <g font-family="Space Mono" font-size="16" fill="#3a3b42">
+              <circle cx="40" cy="405" r="9" fill="var(--c1)"/><text x="58" y="411">core</text>
+              <circle cx="150" cy="405" r="8" fill="var(--paper)" stroke="var(--c1)" stroke-width="3"/><text x="166" y="411">border</text>
+              <path d="M285 399l14 14M299 399l-14 14" stroke="var(--c2)" stroke-width="3"/><text x="312" y="411">noise</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 14 · DBSCAN PROS -->
+  <section class="slide sec-c" data-sec="01 · Clustering" data-foot="DBSCAN · nilai">
+    <div class="s"><div class="c">
+      <div class="head-row">
+        <div class="eyebrow reveal d1"><i></i>Kenapa Menarik</div>
+        <h2 class="t reveal d2">Kekuatan &amp; Rambu DBSCAN</h2>
+      </div>
+      <div class="grid2" style="margin-top:14px;gap:34px;">
+        <div class="panel reveal d3" style="border-color:var(--c1);">
+          <div class="plabel" style="color:var(--c1)">Kekuatan</div>
+          <ul class="dots" style="gap:16px;">
+            <li>Menemukan cluster <b>bentuk apa pun</b>, bukan hanya bulat.</li>
+            <li><b>Otomatis menandai noise</b> / outlier.</li>
+            <li><b>Tak perlu tentukan jumlah</b> cluster.</li>
+          </ul>
+        </div>
+        <div class="panel reveal d4" style="border-color:var(--c2);">
+          <div class="plabel" style="color:var(--c2)">Rambu-rambu</div>
+          <ul class="dots" style="gap:16px;">
+            <li style="--accent:var(--c2)">Sangat <b>sensitif ke eps &amp; MinPts</b>.</li>
+            <li style="--accent:var(--c2)">Sulit bila <b>kepadatan cluster berbeda-beda</b>.</li>
+            <li style="--accent:var(--c2)">Berat pada data <b>dimensi sangat tinggi</b>.</li>
+          </ul>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 15 · COMPARE -->
+  <section class="slide sec-c" data-sec="01 · Clustering" data-foot="Perbandingan">
+    <div class="s"><div class="c">
+      <div class="head-row">
+        <div class="eyebrow reveal d1"><i></i>Pilih yang Tepat</div>
+        <h2 class="t reveal d2">K-Means <span style="color:var(--ink-soft)">vs</span> DBSCAN</h2>
+      </div>
+      <table class="tbl reveal d3" style="margin-top:12px;">
+        <thead><tr><th>Aspek</th><th style="color:var(--c1)">K-Means</th><th style="color:var(--c3)">DBSCAN</th></tr></thead>
+        <tbody>
+          <tr><td>Jumlah cluster</td><td>ditentukan (k)</td><td>otomatis</td></tr>
+          <tr><td>Bentuk cluster</td><td>cenderung bulat</td><td>bebas / arbitrer</td></tr>
+          <tr><td>Outlier</td><td>dipaksa masuk grup</td><td class="em">ditandai sebagai noise</td></tr>
+          <tr><td>Parameter</td><td>k</td><td>eps, MinPts</td></tr>
+          <tr><td>Paling cocok saat</td><td>cluster rapi &amp; tahu k</td><td>bentuk aneh &amp; ada noise</td></tr>
+        </tbody>
+      </table>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 16 · LATIHAN 01 -->
+  <section class="slide sec-c" data-bare>
+    <div class="s">
+      <div class="exercise reveal d1">
+        <div class="cluster-deco"><span></span><span></span><span></span></div>
+        <div class="xl">Latihan 01 · Diskusi</div>
+        <h2>Pilih Algoritmanya</h2>
+        <p>Kamu punya data <b>1.000 pelanggan</b> (umur &amp; pengeluaran bulanan) dan ingin membuat <b>segmen pasar</b>.
+        <span class="q">K-Means atau DBSCAN? Berapa k? Kenapa?</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ SLIDE 17 · DIVIDER 02 -->
+  <section class="slide sec-a divider" data-bare>
+    <div class="s">
+      <div class="dmotif" id="motif2"></div>
+      <div class="ghost">02</div>
+      <div class="dwrap reveal rx d2">
+        <div class="dnum">BAB 02</div>
+        <div class="dtitle">Analisis<br>Asosiasi</div>
+        <div class="dsub">Market Basket Analysis — pola item yang sering muncul bersama.</div>
+      </div>
+      <div class="drule"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ SLIDE 18 · INTUISI -->
+  <section class="slide sec-a" data-sec="02 · Asosiasi" data-foot="Intuisi">
+    <div class="s"><div class="c">
+      <div class="split">
+        <div class="stack">
+          <div class="eyebrow reveal d1"><i></i>Intuisi</div>
+          <h2 class="t reveal d2">"Yang Beli X,<br>Cenderung Beli <em>Y</em>"</h2>
+          <p class="lead reveal d3">Analisis asosiasi mencari <b>item yang sering muncul bersama</b> di dalam transaksi.</p>
+        </div>
+        <div class="stack reveal d4">
+          <div class="card"><div class="bar"></div><h3>Istilah Kunci</h3>
+            <ul class="dots" style="gap:14px;margin-top:8px;">
+              <li><b>Item</b> — satu produk (mis. Roti).</li>
+              <li><b>Transaksi</b> — satu keranjang belanja.</li>
+              <li><b>Itemset</b> — sekumpulan item, mis. {Roti, Susu}.</li>
+              <li><b>Aturan</b> — X &rArr; Y, "jika X maka cenderung Y".</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 19 · METRICS -->
+  <section class="slide sec-a" data-sec="02 · Asosiasi" data-foot="Metrik">
+    <div class="s"><div class="c">
+      <div class="head-row">
+        <div class="eyebrow reveal d1"><i></i>Ukur Kekuatan Aturan</div>
+        <h2 class="t reveal d2">Tiga Metrik Kunci</h2>
+      </div>
+      <div class="grid3" style="margin-top:12px;height:calc(100% - 150px);">
+        <div class="metric reveal d3"><div class="bar"></div>
+          <h3>Support</h3>
+          <div class="desc">Seberapa <b>sering</b> itemset muncul dari semua transaksi.</div>
+          <div class="fm">supp(X) = <span class="frac"><span class="num">|trx memuat X|</span><span class="den">N</span></span></div>
+        </div>
+        <div class="metric reveal d4"><div class="bar"></div>
+          <h3>Confidence</h3>
+          <div class="desc">Seberapa <b>andal</b> aturan X &rArr; Y.</div>
+          <div class="fm">conf = <span class="frac"><span class="num">supp(X&cup;Y)</span><span class="den">supp(X)</span></span></div>
+        </div>
+        <div class="metric reveal d5"><div class="bar"></div>
+          <h3>Lift</h3>
+          <div class="desc">Seberapa kuat dibanding <b>kebetulan</b>. <b>&gt;1</b> = positif.</div>
+          <div class="fm">lift = <span class="frac"><span class="num">conf(X&rArr;Y)</span><span class="den">supp(Y)</span></span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 20 · WORKED EXAMPLE -->
+  <section class="slide sec-a" data-sec="02 · Asosiasi" data-foot="Contoh hitung">
+    <div class="s"><div class="c">
+      <div class="head-row">
+        <div class="eyebrow reveal d1"><i></i>Contoh Perhitungan</div>
+        <h2 class="t reveal d2">Aturan {Popok} &rArr; {Bir}</h2>
+      </div>
+      <div class="split top" style="height:auto;gap:48px;margin-top:6px;">
+        <table class="tbl reveal d3">
+          <thead><tr><th>Trx</th><th>Item dalam keranjang</th></tr></thead>
+          <tbody>
+            <tr><td>T1</td><td>Roti, Susu</td></tr>
+            <tr><td>T2</td><td>Roti, <span class="em">Popok</span>, <span class="em">Bir</span>, Telur</td></tr>
+            <tr><td>T3</td><td>Susu, <span class="em">Popok</span>, <span class="em">Bir</span>, Cola</td></tr>
+            <tr><td>T4</td><td>Roti, Susu, <span class="em">Popok</span>, <span class="em">Bir</span></td></tr>
+            <tr><td>T5</td><td>Roti, Susu, Popok, Cola</td></tr>
+          </tbody>
+        </table>
+        <div class="stack reveal d4" style="gap:20px;justify-content:center;">
+          <div class="body" style="font-family:var(--f-mono);font-size:26px;line-height:2;">
+            supp(Popok,Bir) = 3/5 = <b class="hl">0,60</b><br>
+            supp(Popok) = 4/5 = 0,80<br>
+            conf(Popok&rArr;Bir) = 3/4 = <b class="hl">0,75</b><br>
+            supp(Bir) = 3/5 = 0,60<br>
+            lift = 0,75 / 0,60 = <b class="hl">1,25</b>
+          </div>
+          <div style="border-left:5px solid var(--c2);padding:8px 0 8px 22px;font-size:24px;color:#2c2d33;">
+            Lift <b>1,25 &gt; 1</b> &rarr; beli popok <b>menaikkan</b> peluang beli bir. Aturan yang menarik.
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 21 · APRIORI PRINCIPLE -->
+  <section class="slide sec-a" data-sec="02 · Asosiasi" data-foot="Apriori">
+    <div class="s"><div class="c center">
+      <div class="eyebrow reveal d1"><i></i>Prinsip Apriori</div>
+      <h2 class="t reveal d2" style="margin-top:18px;max-width:1400px;">Kalau Subset Jarang,<br>Superset Pasti <em>Jarang</em></h2>
+      <p class="lead reveal d3" style="margin-top:30px;max-width:1300px;">
+        Jika sebuah itemset <b>frequent</b>, semua subset-nya pasti frequent. Kebalikannya jadi senjata:
+        begitu sebuah itemset <b>tidak frequent</b>, semua gabungannya bisa langsung <b>dibuang (pruning)</b> —
+        tak perlu dihitung. Inilah yang membuat Apriori <b>hemat komputasi</b>.
+      </p>
+      <div class="reveal d4" style="margin-top:34px;"><span class="tag">anti-monotonicity &rarr; pangkas ruang pencarian</span></div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 22 · APRIORI STEPS -->
+  <section class="slide sec-a" data-sec="02 · Asosiasi" data-foot="Apriori · langkah">
+    <div class="s"><div class="c">
+      <div class="head-row">
+        <div class="eyebrow reveal d1"><i></i>Cara Kerja</div>
+        <h2 class="t reveal d2">Alur Algoritma Apriori</h2>
+      </div>
+      <ol class="steps" style="margin-top:4px;max-width:1450px;gap:16px;">
+        <li class="reveal d2"><span class="n">1</span><span class="tx">Tentukan ambang <b>min-support</b> (dan min-confidence).</span></li>
+        <li class="reveal d3"><span class="n">2</span><span class="tx">Cari semua <b>itemset frequent ukuran-1</b>.</span></li>
+        <li class="reveal d4"><span class="n">3</span><span class="tx">Gabungkan menjadi <b>kandidat</b> berukuran lebih besar.</span></li>
+        <li class="reveal d5"><span class="n">4</span><span class="tx"><b>Prune</b> kandidat yang punya subset tak-frequent.</span></li>
+        <li class="reveal d6"><span class="n">5</span><span class="tx">Hitung support, simpan yang <b>&ge; min-support</b>. Ulangi 3–5.</span></li>
+        <li class="reveal d7"><span class="n">6</span><span class="tx">Dari itemset frequent, <b>bangkitkan aturan</b> lalu saring dengan confidence &amp; lift.</span></li>
+      </ol>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 23 · READ RULES -->
+  <section class="slide sec-a" data-sec="02 · Asosiasi" data-foot="Interpretasi">
+    <div class="s"><div class="c">
+      <div class="head-row">
+        <div class="eyebrow reveal d1"><i></i>Jangan Terkecoh</div>
+        <h2 class="t reveal d2">Membaca Aturan dengan Bijak</h2>
+      </div>
+      <div class="grid2" style="margin-top:14px;gap:30px;">
+        <ul class="dots reveal d3">
+          <li>Prioritaskan <b>lift &gt; 1</b> (asosiasi positif yang nyata).</li>
+          <li>Butuh <b>confidence tinggi</b> <i>dan</i> <b>support cukup</b> — bukan salah satu.</li>
+        </ul>
+        <ul class="dots reveal d4">
+          <li>Hati-hati <b>item super populer</b> — bikin confidence tinggi palsu.</li>
+          <li><b>Korelasi &ne; sebab-akibat</b>; aturan harus <b>bisa ditindaklanjuti</b>.</li>
+        </ul>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 24 · LATIHAN 02 -->
+  <section class="slide sec-a" data-bare>
+    <div class="s">
+      <div class="exercise reveal d1">
+        <div class="cluster-deco"><span></span><span></span><span></span></div>
+        <div class="xl">Latihan 02 · Hitung</div>
+        <h2>Giliranmu Menghitung</h2>
+        <p>Dari <b>tabel transaksi</b> tadi, hitung <b>support</b> dan <b>confidence</b> untuk aturan
+        <span class="q">{Susu} &rArr; {Roti}</span>. Lalu cari <b>lift</b>-nya — apakah aturannya menarik?</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ SLIDE 25 · DIVIDER 03 -->
+  <section class="slide sec-e divider" data-bare>
+    <div class="s">
+      <div class="dmotif" id="motif3"></div>
+      <div class="ghost">03</div>
+      <div class="dwrap reveal rx d2">
+        <div class="dnum">BAB 03</div>
+        <div class="dtitle">Evaluasi<br>Model</div>
+        <div class="dsub">Tanpa label, bagaimana tahu clustering kita bagus? Silhouette Score.</div>
+      </div>
+      <div class="drule"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ SLIDE 26 · WHY HARD -->
+  <section class="slide sec-e" data-sec="03 · Evaluasi" data-foot="Tantangan">
+    <div class="s"><div class="c">
+      <div class="split">
+        <div class="stack">
+          <div class="eyebrow reveal d1"><i></i>Tantangan</div>
+          <h2 class="t reveal d2">Tanpa Label,<br>Tak Ada "Jawaban Benar"</h2>
+          <p class="lead reveal d3">Kita tak bisa hitung akurasi. Solusinya: metrik yang menilai <b>struktur cluster itu sendiri</b>.</p>
+        </div>
+        <div class="grid2 reveal d4" style="align-content:center;gap:30px;">
+          <div class="panel hot" style="border-color:var(--c3);"><div class="plabel" style="color:var(--c3)">Internal</div><h3 style="font-size:38px;">Dari data saja</h3><p>Silhouette, Davies-Bouldin, Inertia. <b>Fokus hari ini.</b></p></div>
+          <div class="panel"><div class="plabel">External</div><h3 style="font-size:38px;">Vs label asli</h3><p>ARI, NMI — hanya jika kebetulan punya label pembanding.</p></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 27 · SILHOUETTE CONCEPT -->
+  <section class="slide sec-e" data-sec="03 · Evaluasi" data-foot="Silhouette · konsep">
+    <div class="s"><div class="c">
+      <div class="split">
+        <div class="stack">
+          <div class="eyebrow reveal d1"><i></i>Silhouette</div>
+          <h2 class="t reveal d2">Dua Jarak per Titik</h2>
+          <ul class="dots reveal d3" style="gap:22px;">
+            <li><b>a(i)</b> — rata-rata jarak ke <b>anggota cluster sendiri</b>.<br><small style="color:var(--ink-soft)">kohesi · makin kecil makin baik</small></li>
+            <li><b>b(i)</b> — rata-rata jarak ke <b>cluster tetangga terdekat</b>.<br><small style="color:var(--ink-soft)">separasi · makin besar makin baik</small></li>
+          </ul>
+        </div>
+        <div class="center reveal d4">
+          <svg viewBox="0 0 520 420" style="width:100%;height:auto;overflow:visible;">
+            <!-- own cluster -->
+            <circle cx="150" cy="230" r="95" fill="color-mix(in srgb,var(--c3) 8%,transparent)" stroke="var(--c3)" stroke-width="2" stroke-dasharray="6 6"/>
+            <g fill="var(--c3)"><circle cx="120" cy="200" r="9"/><circle cx="175" cy="185" r="9"/><circle cx="110" cy="260" r="9"/><circle cx="180" cy="270" r="9"/></g>
+            <!-- neighbour cluster -->
+            <circle cx="410" cy="180" r="80" fill="color-mix(in srgb,var(--c1) 8%,transparent)" stroke="var(--c1)" stroke-width="2" stroke-dasharray="6 6"/>
+            <g fill="var(--c1)"><circle cx="390" cy="160" r="9"/><circle cx="435" cy="175" r="9"/><circle cx="405" cy="210" r="9"/></g>
+            <!-- point i -->
+            <circle cx="150" cy="230" r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="4"/>
+            <text x="150" y="290" font-family="Space Mono" font-size="18" fill="var(--ink)" text-anchor="middle">i</text>
+            <!-- a line (within) -->
+            <line x1="150" y1="230" x2="180" y2="270" stroke="var(--c3)" stroke-width="3"/>
+            <text x="205" y="262" font-family="Space Mono" font-weight="700" font-size="20" fill="var(--c3)">a</text>
+            <!-- b line (to neighbour) -->
+            <line x1="150" y1="230" x2="390" y2="160" stroke="var(--c1)" stroke-width="3" stroke-dasharray="7 5"/>
+            <text x="265" y="185" font-family="Space Mono" font-weight="700" font-size="20" fill="var(--c1)">b</text>
+          </svg>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 28 · SILHOUETTE FORMULA -->
+  <section class="slide sec-e" data-sec="03 · Evaluasi" data-foot="Silhouette · rumus">
+    <div class="s"><div class="c center">
+      <div class="eyebrow reveal d1"><i></i>Rumus &amp; Makna</div>
+      <div class="reveal d2" style="margin:30px 0 18px;">
+        <div class="formula" style="font-size:66px;">
+          s(i) <span class="op">=</span>
+          <span class="frac"><span class="num">b(i) &minus; a(i)</span><span class="den">max( a(i), b(i) )</span></span>
+        </div>
+      </div>
+      <div class="grid3 reveal d3" style="margin-top:40px;gap:26px;max-width:1500px;">
+        <div class="card"><div class="bar" style="background:var(--c3)"></div><h3 style="color:var(--c3)">s &rarr; +1</h3><p>Titik <b>sangat pas</b> di cluster-nya. Rapat &amp; jauh dari tetangga.</p></div>
+        <div class="card"><div class="bar" style="background:var(--ink-soft)"></div><h3 style="color:var(--ink-soft)">s &rarr; 0</h3><p>Titik di <b>perbatasan</b> dua cluster. Ambigu.</p></div>
+        <div class="card"><div class="bar" style="background:var(--c2)"></div><h3 style="color:var(--c2)">s &rarr; &minus;1</h3><p>Kemungkinan <b>salah cluster</b> — lebih dekat ke tetangga.</p></div>
+      </div>
+      <p class="body reveal d4" style="margin-top:36px;font-family:var(--f-mono);font-size:24px;">
+        <b>Silhouette Score</b> = rata-rata s(i) dari <b>seluruh titik</b> &nbsp;(rentang &minus;1 … +1).</p>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 29 · SILHOUETTE PLOT -->
+  <section class="slide sec-e" data-sec="03 · Evaluasi" data-foot="Silhouette · plot">
+    <div class="s"><div class="c">
+      <div class="split">
+        <div class="stack">
+          <div class="eyebrow reveal d1"><i></i>Membaca Plot</div>
+          <h2 class="t reveal d2">Silhouette Plot</h2>
+          <ul class="dots reveal d3" style="gap:18px;">
+            <li>Tiap batang = satu titik; dikelompokkan per cluster.</li>
+            <li><b>Batang panjang</b> (mendekati 1) = cluster <b>rapat &amp; terpisah</b>.</li>
+            <li>Banyak batang <b>pendek / negatif</b> = cluster <b>buruk</b>.</li>
+          </ul>
+        </div>
+        <div class="center reveal d4">
+          <div class="silplot" id="silplot">
+            <div class="glabel">Cluster A</div>
+            <div class="grp" data-cc="var(--c1)" data-w="96,92,90,86,83,80,76"></div>
+            <div class="glabel">Cluster B</div>
+            <div class="grp" data-cc="var(--c2)" data-w="88,84,80,77,72,68"></div>
+            <div class="glabel">Cluster C</div>
+            <div class="grp" data-cc="var(--c3)" data-w="70,60,52,44,30,-14"></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 30 · CHOOSE K -->
+  <section class="slide sec-e" data-sec="03 · Evaluasi" data-foot="Memilih k">
+    <div class="s"><div class="c">
+      <div class="split">
+        <div class="stack">
+          <div class="eyebrow reveal d1"><i></i>Keputusan Akhir</div>
+          <h2 class="t reveal d2">Memilih <em>k</em> Terbaik</h2>
+          <p class="lead reveal d3">Coba beberapa nilai k, hitung <b>rata-rata silhouette</b>, pilih yang <b>tertinggi</b>. Padukan dengan Elbow.</p>
+          <ul class="dots reveal d5" style="gap:14px;">
+            <li>Metrik lain: <b>Davies-Bouldin</b> (kecil = baik).</li>
+            <li><b>Inertia / Elbow</b> untuk cek konsistensi.</li>
+          </ul>
+        </div>
+        <div class="center reveal d4">
+          <svg viewBox="0 0 520 400" style="width:100%;height:auto;overflow:visible;">
+            <line x1="60" y1="30" x2="60" y2="350" stroke="rgba(20,21,26,.28)" stroke-width="2"/>
+            <line x1="60" y1="350" x2="500" y2="350" stroke="rgba(20,21,26,.28)" stroke-width="2"/>
+            <text x="16" y="44" font-family="Space Mono" font-size="15" fill="#5c5e69">silhouette</text>
+            <text x="470" y="385" font-family="Space Mono" font-size="16" fill="#5c5e69">k</text>
+            <polyline points="110,230 190,120 270,95 350,170 430,250" fill="none" stroke="var(--c3)" stroke-width="4"/>
+            <g fill="var(--c3)"><circle cx="110" cy="230" r="7"/><circle cx="190" cy="120" r="7"/><circle cx="270" cy="95" r="7"/><circle cx="350" cy="170" r="7"/><circle cx="430" cy="250" r="7"/></g>
+            <circle cx="270" cy="95" r="18" fill="none" stroke="var(--c2)" stroke-width="3" stroke-dasharray="4 4"/>
+            <text x="290" y="78" font-family="Space Mono" font-weight="700" font-size="20" fill="var(--c2)">puncak &rarr; k=4</text>
+            <g font-family="Space Mono" font-size="15" fill="#5c5e69"><text x="104" y="372">2</text><text x="184" y="372">3</text><text x="264" y="372">4</text><text x="344" y="372">5</text><text x="424" y="372">6</text></g>
+          </svg>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 31 · LATIHAN 03 -->
+  <section class="slide sec-e" data-bare>
+    <div class="s">
+      <div class="exercise reveal d1">
+        <div class="cluster-deco"><span></span><span></span><span></span></div>
+        <div class="xl">Latihan 03 · Putuskan</div>
+        <h2>Mana yang Lebih Baik?</h2>
+        <p>Dua hasil clustering: <b>k = 3</b> dengan silhouette <b>0,62</b>, dan <b>k = 5</b> dengan silhouette <b>0,41</b>.
+        <span class="q">Pilih yang mana, dan apa artinya bagi bisnis?</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ SLIDE 32 · RANGKUMAN -->
+  <section class="slide sec-c" data-sec="Rangkuman" data-foot="Tiga bab">
+    <div class="s"><div class="c">
+      <div class="head-row">
+        <div class="eyebrow reveal d1"><i></i>Intisari</div>
+        <h2 class="t reveal d2">Yang Kita Pelajari</h2>
+      </div>
+      <div class="grid3" style="margin-top:16px;gap:44px;">
+        <div class="sumcol reveal d3" style="--cc:var(--c1)"><h3>01 · Clustering</h3>
+          <ul><li>Kelompokkan data <b>tanpa label</b>.</li><li><b>K-Means</b>: bulat, tentukan k.</li><li><b>DBSCAN</b>: bentuk bebas + noise.</li></ul></div>
+        <div class="sumcol reveal d4" style="--cc:var(--c2)"><h3>02 · Asosiasi</h3>
+          <ul><li>Item yang <b>sering bareng</b>.</li><li><b>Support · Confidence · Lift</b>.</li><li><b>Apriori</b> + pruning; incar lift&gt;1.</li></ul></div>
+        <div class="sumcol reveal d5" style="--cc:var(--c3)"><h3>03 · Evaluasi</h3>
+          <ul><li>Tanpa label &rarr; metrik <b>internal</b>.</li><li><b>Silhouette</b> = (b&minus;a)/max.</li><li>Pilih <b>k</b> lewat silhouette + elbow.</li></ul></div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 33 · WORKFLOW -->
+  <section class="slide sec-c" data-sec="Sintesis" data-foot="Alur kerja">
+    <div class="s"><div class="c">
+      <div class="head-row">
+        <div class="eyebrow reveal d1"><i></i>Gambaran Utuh</div>
+        <h2 class="t reveal d2">Alur Kerja End-to-End</h2>
+      </div>
+      <div class="pipe reveal d3" style="margin-top:20px;height:calc(100% - 150px);">
+        <div class="pnode"><div class="pdot">01</div><h4>Data</h4><p>kumpulkan transaksi / fitur</p></div>
+        <div class="parrow">&rarr;</div>
+        <div class="pnode"><div class="pdot">02</div><h4>Praproses</h4><p>bersihkan &amp; skala fitur</p></div>
+        <div class="parrow">&rarr;</div>
+        <div class="pnode"><div class="pdot">03</div><h4>Model</h4><p>K-Means / DBSCAN / Apriori</p></div>
+        <div class="parrow">&rarr;</div>
+        <div class="pnode"><div class="pdot">04</div><h4>Evaluasi</h4><p>silhouette · lift</p></div>
+        <div class="parrow">&rarr;</div>
+        <div class="pnode"><div class="pdot">05</div><h4>Aksi</h4><p>interpretasi &amp; keputusan</p></div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ SLIDE 34 · CLOSING -->
+  <section class="slide sec-c title-slide" data-bare>
+    <div class="s">
+      <div class="reg tl"></div><div class="reg br"></div>
+      <div class="plot" id="closePlot" style="left:1140px;top:250px;width:620px;height:620px;">
+        <div class="axis y"></div><div class="axis x"></div>
+      </div>
+      <div class="title-wrap" style="top:360px;">
+        <div class="eyebrow reveal d1"><i></i>Sesi Selesai</div>
+        <h1 class="reveal d2" style="font-size:150px;">Terima<br><em>Kasih</em></h1>
+        <div class="sub reveal d3">Ada pertanyaan? Mari diskusi.</div>
+        <div class="meta reveal d4"><span>Menemukan Pola dalam Data</span><span class="sep"></span><span>Data Mining · 18 Juli 2026</span></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<!-- HUD (outside stage) -->
+<div class="hud"><div class="bar" id="pbar"></div></div>
+<div class="counter" id="counter">01 / 34</div>
+<div class="navhint" id="navhint">← → · spasi · untuk navigasi</div>
+
+<!-- Inline edit affordance -->
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="Mode edit (E)">✏️</button>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==========================================================================
+   1. DECORATIVE INJECTION — title/closing scatter + divider motifs + plots
+   ========================================================================== */
+// Title hero scatter (3 clusters in local 700x700 space)
+const HERO_CLUSTERS=[
+ {color:'var(--c1)',cen:[200,210],blob:[78,78,286,264],
+  pts:[[150,170],[230,150],[180,240],[250,230],[120,210],[210,290],[160,120],[280,190]]},
+ {color:'var(--c2)',cen:[520,300],blob:[418,150,244,252],
+  pts:[[470,260],[560,250],[540,340],[490,360],[590,320],[450,320],[560,190],[610,290]]},
+ {color:'var(--c3)',cen:[330,520],blob:[206,438,254,214],
+  pts:[[280,480],[360,470],[310,560],[390,560],[250,540],[420,510],[340,610],[230,470]]},
+];
+function paintScatter(plotEl, box, withCentroids){
+  if(!plotEl) return;
+  const S=700/box;             // scale local 700-space to the plot box px
+  let d=0;
+  HERO_CLUSTERS.forEach((cl,ci)=>{
+    const [bx,by,bw,bh]=cl.blob;
+    const b=document.createElement('div');b.className='blob';
+    b.style.cssText=`left:${bx/S}px;top:${by/S}px;width:${bw/S}px;height:${bh/S}px;--dc:${cl.color};animation-delay:${.15+ci*.12}s`;
+    plotEl.appendChild(b);
+    cl.pts.forEach(([x,y])=>{
+      const dot=document.createElement('div');dot.className='dot';
+      dot.style.cssText=`left:${x/S}px;top:${y/S}px;--dc:${cl.color};animation-delay:${.5+d*.028}s`;
+      plotEl.appendChild(dot);d++;
+    });
+    if(withCentroids){
+      const c=document.createElement('div');c.className='cen';
+      c.style.cssText=`left:${cl.cen[0]/S}px;top:${cl.cen[1]/S}px;--dc:${cl.color};animation-delay:${1.25+ci*.12}s`;
+      plotEl.appendChild(c);
+    }
+  });
+}
+paintScatter(document.getElementById('heroPlot'),700,true);
+paintScatter(document.getElementById('closePlot'),620,false);
+
+// Divider cluster motif — a few accent dots in a loose cluster
+function paintMotif(id){
+  const el=document.getElementById(id); if(!el) return;
+  const pts=[[20,40],[70,20],[120,55],[55,90],[110,110],[160,80],[30,120]];
+  pts.forEach(([x,y],i)=>{const s=document.createElement('span');
+    s.style.cssText=`left:${x}px;top:${y}px;opacity:${.85-i*.08}`;el.appendChild(s);});
+}
+['motif1','motif2','motif3'].forEach(paintMotif);
+
+// Silhouette knife-plot bars from data-w attributes
+document.querySelectorAll('#silplot .grp').forEach(g=>{
+  const cc=g.dataset.cc, ws=g.dataset.w.split(',');
+  ws.forEach(w=>{const b=document.createElement('div');b.className='bar';
+    b.style.cssText=`--cc:${cc};width:${Math.max(2,+w)}%;background:${cc};${(+w)<0?'opacity:.45;background:var(--c2);':''}`;
+    g.appendChild(b);});
+});
+
+// Before/after mini panels on the "what is clustering" slide
+(function(){
+  const raw=[[60,70],[110,55],[85,120],[150,180],[210,90],[190,210],[240,160],[75,200],[260,220],[130,150]];
+  const cols=['var(--ink-soft)'];
+  const before=document.getElementById('baBefore');
+  const after=document.getElementById('baAfter');
+  const aCols=['var(--c1)','var(--c1)','var(--c1)','var(--c2)','var(--c2)','var(--c3)','var(--c2)','var(--c1)','var(--c3)','var(--c3)'];
+  raw.forEach((p,i)=>{
+    if(before){const d=document.createElement('span');d.className='pt';
+      d.style.cssText=`left:${p[0]/2.9+8}%;top:${p[1]/2.9+8}%;background:var(--ink-soft);opacity:.7`;before.appendChild(d);}
+    if(after){const d=document.createElement('span');d.className='pt';
+      d.style.cssText=`left:${p[0]/2.9+8}%;top:${p[1]/2.9+8}%;background:${aCols[i]}`;after.appendChild(d);}
+  });
+})();
+
+/* ==========================================================================
+   2. SLIDE CONTROLLER — scaling, chrome, navigation
+   ========================================================================== */
+class Deck{
+  constructor(){
+    this.stage=document.getElementById('deckStage');
+    this.slides=[...document.querySelectorAll('.slide')];
+    this.i=0;
+    this.injectChrome();
+    this.scale(); addEventListener('resize',()=>this.scale());
+    this.keys(); this.touch(); this.wheel();
+    this.show(0);
+    // fade the nav hint after a few seconds
+    setTimeout(()=>{const n=document.getElementById('navhint');if(n)n.style.opacity='0';},5000);
+  }
+  injectChrome(){
+    this.slides.forEach((sl,idx)=>{
+      if(sl.hasAttribute('data-bare')||!sl.dataset.sec) return;
+      const s=sl.querySelector('.s');
+      const hd=document.createElement('div');hd.className='hd';
+      hd.innerHTML=`<span class="kick"><i></i>${sl.dataset.sec}</span>`;
+      s.appendChild(hd);
+      const ft=document.createElement('div');ft.className='ft';
+      ft.innerHTML=`<span>Menemukan Pola dalam Data</span><span>${sl.dataset.foot||'Data Mining'}</span>`;
+      s.appendChild(ft);
+    });
+  }
+  slidesCountLabel(){return String(document.querySelectorAll('.slide').length).padStart(2,'0');}
+  scale(){
+    const f=Math.min(innerWidth/1920,innerHeight/1080);
+    const x=(innerWidth-1920*f)/2, y=(innerHeight-1080*f)/2;
+    this.stage.style.transform=`translate(${x}px,${y}px) scale(${f})`;
+  }
+  show(n){
+    this.i=Math.max(0,Math.min(n,this.slides.length-1));
+    this.slides.forEach((sl,k)=>{const on=k===this.i;
+      sl.classList.toggle('active',on);sl.classList.toggle('visible',on);});
+    const total=this.slides.length;
+    document.getElementById('pbar').style.width=((this.i+1)/total*100)+'%';
+    document.getElementById('counter').textContent=String(this.i+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+  }
+  next(){this.show(this.i+1);} prev(){this.show(this.i-1);}
+  keys(){
+    addEventListener('keydown',e=>{
+      if(e.target.isContentEditable) return;
+      if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();this.next();}
+      else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();this.prev();}
+      else if(e.key==='Home'){this.show(0);} else if(e.key==='End'){this.show(this.slides.length-1);}
+    });
+  }
+  touch(){
+    let x0=null,y0=null;
+    addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});
+    addEventListener('touchend',e=>{if(x0===null)return;
+      const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0;
+      if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){dx<0?this.next():this.prev();}
+      x0=y0=null;},{passive:true});
+  }
+  wheel(){
+    let lock=false;
+    addEventListener('wheel',e=>{if(lock)return;
+      if(Math.abs(e.deltaY)<24)return; lock=true;
+      e.deltaY>0?this.next():this.prev();
+      setTimeout(()=>lock=false,650);
+    },{passive:true});
+  }
+}
+const deck=new Deck();
+
+/* ==========================================================================
+   3. INLINE EDITOR — hover hotzone / E key toggles contenteditable,
+      Ctrl+S saves to localStorage, keyed by build id.
+   ========================================================================== */
+const EDIT_SEL='h1,h2,h3,h4,p,li,span.tx,td,.lead,.eyebrow,.dtitle,.dsub,.sub,.desc,.fm,.plabel';
+const BUILD=document.getElementById('deckStage').dataset.build;
+const KEY='clusterlab-deck-'+BUILD;
+const editor={
+  isActive:false,
+  toggleEditMode(){
+    this.isActive=!this.isActive;
+    document.body.classList.toggle('editing',this.isActive);
+    document.getElementById('editToggle').classList.toggle('active',this.isActive);
+    document.querySelectorAll(EDIT_SEL).forEach(el=>el.contentEditable=this.isActive);
+    toast(this.isActive?'Mode edit AKTIF — klik teks untuk ubah · Ctrl+S simpan':'Mode edit mati');
+  },
+  save(){
+    try{localStorage.setItem(KEY,document.getElementById('deckStage').innerHTML);toast('Tersimpan ke browser ✓');}
+    catch(err){toast('Gagal menyimpan');}
+  },
+  restore(){
+    const html=localStorage.getItem(KEY);
+    if(html){document.getElementById('deckStage').innerHTML=html;return true;}
+    return false;
+  }
+};
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);}
+
+// hotzone hover with grace period
+const hz=document.getElementById('editHotzone'), tg=document.getElementById('editToggle');
+let hideT=null;
+hz.addEventListener('mouseenter',()=>{clearTimeout(hideT);tg.classList.add('show');});
+hz.addEventListener('mouseleave',()=>{hideT=setTimeout(()=>{if(!editor.isActive)tg.classList.remove('show');},400);});
+tg.addEventListener('mouseenter',()=>clearTimeout(hideT));
+tg.addEventListener('mouseleave',()=>{hideT=setTimeout(()=>{if(!editor.isActive)tg.classList.remove('show');},400);});
+tg.addEventListener('click',()=>editor.toggleEditMode());
+hz.addEventListener('click',()=>editor.toggleEditMode());
+addEventListener('keydown',e=>{
+  if((e.key==='e'||e.key==='E')&&!e.target.isContentEditable){editor.toggleEditMode();}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();editor.save();}
+});
+</script>
+</body>
+</html>
